@@ -1,0 +1,127 @@
+import { useRef, useEffect } from 'react';
+import { useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
+import { useAbyssStore } from '../store/useAbyssStore';
+
+export function Submarine() {
+  const groupRef = useRef<THREE.Group>(null);
+  const setSubmarineRef = useAbyssStore(s => s.setSubmarineRef);
+  const lightsRef = useRef<THREE.Mesh[]>([]);
+
+  useEffect(() => {
+    if (groupRef.current) {
+      setSubmarineRef(groupRef);
+    }
+  }, [setSubmarineRef]);
+
+  useFrame((state) => {
+    const t = state.clock.getElapsedTime();
+    if (groupRef.current) {
+      groupRef.current.position.y = Math.sin(t * 0.5) * 0.3 + 5; // Base height around 5
+      groupRef.current.rotation.z = Math.sin(t * 0.3) * 0.01;
+      groupRef.current.rotation.x = Math.sin(t * 0.4) * 0.02;
+    }
+    
+    // Blink nav lights
+    lightsRef.current.forEach((light, i) => {
+      if (light && light.material) {
+        (light.material as THREE.MeshStandardMaterial).emissiveIntensity = Math.abs(Math.sin(t * 3 + i * Math.PI)) * 2;
+      }
+    });
+  });
+
+  return (
+    <group ref={groupRef} position={[0, 5, 0]}>
+      {/* Main Hull */}
+      <mesh rotation={[Math.PI / 2, 0, Math.PI / 2]}>
+        <capsuleGeometry args={[2, 12, 16, 32]} />
+        <meshStandardMaterial color="#1a1a2e" metalness={0.8} roughness={0.4} />
+      </mesh>
+
+      {/* Observation Dome (Front) */}
+      <mesh position={[7.5, 0, 0]}>
+        <sphereGeometry args={[1.8, 32, 32, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshPhysicalMaterial 
+          color="#aaffff" 
+          transmission={0.9} 
+          roughness={0.1} 
+          metalness={0.1} 
+          thickness={0.5} 
+          transparent={true} 
+          opacity={0.6}
+        />
+      </mesh>
+      
+      {/* Cockpit interior simple representation */}
+      <mesh position={[6.5, -0.5, 0]}>
+        <boxGeometry args={[1.5, 0.5, 1.5]} />
+        <meshStandardMaterial color="#333333" />
+      </mesh>
+
+      {/* Thrusters (Rear) */}
+      {[-1, 1].map((z, i) => (
+        <group key={`thruster-group-${i}`} position={[-6, 0, z * 2.5]}>
+          <mesh rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.8, 1, 3, 16]} />
+            <meshStandardMaterial color="#111111" metalness={0.9} roughness={0.2} />
+          </mesh>
+          <mesh position={[-1.5, 0, 0]}>
+            <sphereGeometry args={[0.6, 16, 16]} />
+            <meshBasicMaterial color="#00E5FF" transparent opacity={0.8} />
+          </mesh>
+          <pointLight position={[-1.5, 0, 0]} color="#00E5FF" intensity={2} distance={10} />
+        </group>
+      ))}
+
+      {/* Top Fin / Antenna */}
+      <mesh position={[-3, 2.5, 0]}>
+        <boxGeometry args={[3, 1.5, 0.2]} />
+        <meshStandardMaterial color="#1a1a2e" metalness={0.8} roughness={0.4} />
+      </mesh>
+
+      {/* Sonar Array (Sides) */}
+      {[-1, 1].map((z, i) => (
+        <group key={`sonar-${i}`} position={[2, -0.5, z * 2]}>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.3, 0.3, 0.5, 16]} />
+            <meshStandardMaterial color="#333333" metalness={0.6} roughness={0.7} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Navigation Lights */}
+      <mesh ref={el => { if (el) lightsRef.current[0] = el; }} position={[6, 2, 0]}>
+        <sphereGeometry args={[0.1, 8, 8]} />
+        <meshStandardMaterial color="#ff0000" emissive="#ff0000" emissiveIntensity={2} />
+      </mesh>
+      <mesh ref={el => { if (el) lightsRef.current[1] = el; }} position={[-5, -1.8, 0]}>
+        <sphereGeometry args={[0.1, 8, 8]} />
+        <meshStandardMaterial color="#00ff00" emissive="#00ff00" emissiveIntensity={2} />
+      </mesh>
+
+      {/* Robotic Arms (Bottom Front) */}
+      {[-1, 1].map((z, i) => (
+        <group key={`arm-${i}`} position={[4, -1.5, z * 1.5]} rotation={[0, z * -0.2, -0.3]}>
+          <mesh position={[1, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.1, 0.1, 2, 8]} />
+            <meshStandardMaterial color="#555555" metalness={0.7} roughness={0.3} />
+          </mesh>
+          <mesh position={[2, 0, 0]}>
+            <sphereGeometry args={[0.15, 8, 8]} />
+            <meshStandardMaterial color="#333333" />
+          </mesh>
+          <mesh position={[2.5, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.08, 0.08, 1, 8]} />
+            <meshStandardMaterial color="#555555" metalness={0.7} roughness={0.3} />
+          </mesh>
+        </group>
+      ))}
+      
+      {/* Drone Bay Door (Bottom) */}
+      <mesh position={[0, -1.9, 0]}>
+        <boxGeometry args={[4, 0.2, 2.5]} />
+        <meshStandardMaterial color="#111111" metalness={0.9} roughness={0.6} />
+      </mesh>
+    </group>
+  );
+}

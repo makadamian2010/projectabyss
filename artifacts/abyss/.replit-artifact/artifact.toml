@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "Project Abyss"
+version = "1.0.0"
+id = "artifacts/abyss"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23408
+
+[services.development]
+run = "pnpm --filter @workspace/abyss run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/abyss", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/abyss/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23408"
+BASE_PATH = "/"

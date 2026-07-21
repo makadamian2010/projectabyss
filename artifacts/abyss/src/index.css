@@ -1,0 +1,84 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  
+  --font-mono: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+:root, .dark {
+  --background: 215 85% 5%; /* #020b18 */
+  --foreground: 187 100% 50%; /* #00E5FF */
+  
+  --border: 187 100% 50%; 
+  --input: 187 100% 50%;
+  --ring: 187 100% 50%;
+  
+  --primary: 187 100% 50%;
+  --primary-foreground: 215 85% 5%;
+  
+  --destructive: 0 100% 60%;
+  --destructive-foreground: 0 0% 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: #020b18;
+  color: #00E5FF;
+  font-family: var(--font-mono);
+  user-select: none;
+}
+
+/* Holographic UI base classes */
+.holo-panel {
+  background: rgba(0, 20, 40, 0.7);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 200, 255, 0.3);
+  box-shadow: 0 0 20px rgba(0, 200, 255, 0.1), inset 0 0 10px rgba(0, 200, 255, 0.05);
+}
+
+.holo-text {
+  text-shadow: 0 0 8px rgba(0, 229, 255, 0.6);
+  letter-spacing: 1px;
+}
+
+.holo-button {
+  background: rgba(0, 40, 60, 0.5);
+  border: 1px solid rgba(0, 200, 255, 0.4);
+  color: #00E5FF;
+  text-transform: uppercase;
+  transition: all 0.2s ease;
+}
+
+.holo-button:hover, .holo-button.active {
+  background: rgba(0, 200, 255, 0.2);
+  border-color: #00E5FF;
+  box-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
+  text-shadow: 0 0 8px #00E5FF;
+}
+
+.warning-text {
+  color: #FF9500;
+  text-shadow: 0 0 8px rgba(255, 149, 0, 0.6);
+}
+
+.danger-text {
+  color: #FF3B30;
+  text-shadow: 0 0 8px rgba(255, 59, 48, 0.6);
+}
