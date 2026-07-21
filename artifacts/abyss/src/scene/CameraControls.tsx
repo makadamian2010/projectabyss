@@ -3,11 +3,13 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import { useAbyssStore } from '../store/useAbyssStore';
+import { getRoom } from './interiorRooms';
 
 export function CameraControls() {
   const { camera } = useThree();
   const controlsRef = useRef<any>(null);
   const cameraPreset = useAbyssStore(s => s.cameraPreset);
+  const currentRoom = useAbyssStore(s => s.currentRoom);
   const submarineRef = useAbyssStore(s => s.submarineRef);
 
   const presets: Record<string, { pos: [number, number, number], targetOffset: [number, number, number] }> = {
@@ -28,17 +30,24 @@ export function CameraControls() {
     if (!submarineRef?.current || !controlsRef.current) return;
 
     const subPos = submarineRef.current.position;
-    const preset = presets[cameraPreset] || presets['Wide'];
+    const room = getRoom(currentRoom);
 
-    // If cockpit/observation, we attach strictly to submarine
-    if (cameraPreset === 'Cockpit' || cameraPreset === 'Observation Dome') {
-      targetPos.set(subPos.x + preset.pos[0], subPos.y + preset.pos[1], subPos.z + preset.pos[2]);
-      targetLook.set(subPos.x + preset.targetOffset[0], subPos.y + preset.targetOffset[1], subPos.z + preset.targetOffset[2]);
-    } else {
-      // Relative offset
-      targetPos.set(subPos.x + preset.pos[0], subPos.y + preset.pos[1], subPos.z + preset.pos[2]);
-      targetLook.set(subPos.x + preset.targetOffset[0], subPos.y + preset.targetOffset[1], subPos.z + preset.targetOffset[2]);
+    if (room) {
+      // Interior mode: fly through the hull to the room's viewpoint.
+      // The continuous lerp gives a cinematic transition that clips
+      // through the geometry with no loading or cut.
+      targetPos.set(subPos.x + room.camPos[0], subPos.y + room.camPos[1], subPos.z + room.camPos[2]);
+      targetLook.set(subPos.x + room.lookAt[0], subPos.y + room.lookAt[1], subPos.z + room.lookAt[2]);
+
+      camera.position.lerp(targetPos, 2.5 * delta);
+      controlsRef.current.target.lerp(targetLook, 2.5 * delta);
+      controlsRef.current.update();
+      return;
     }
+
+    const preset = presets[cameraPreset] || presets['Wide'];
+    targetPos.set(subPos.x + preset.pos[0], subPos.y + preset.pos[1], subPos.z + preset.pos[2]);
+    targetLook.set(subPos.x + preset.targetOffset[0], subPos.y + preset.targetOffset[1], subPos.z + preset.targetOffset[2]);
 
     camera.position.lerp(targetPos, 2 * delta);
     controlsRef.current.target.lerp(targetLook, 2 * delta);
@@ -46,12 +55,12 @@ export function CameraControls() {
   });
 
   return (
-    <OrbitControls 
+    <OrbitControls
       ref={controlsRef}
       enableDamping={true}
       dampingFactor={0.05}
-      minDistance={3}
-      maxDistance={200}
+      minDistance={currentRoom ? 0.1 : 3}
+      maxDistance={currentRoom ? 5 : 200}
       maxPolarAngle={Math.PI / 1.5}
     />
   );

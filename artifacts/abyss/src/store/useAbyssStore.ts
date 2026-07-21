@@ -12,6 +12,7 @@ interface AbyssState {
   selectedAnimal: any | null;
   cameraPreset: string;
   submarineRef: any; // We'll store a reference to the submarine here for tracking
+  currentRoom: string | null; // null = exterior view; otherwise interior room id
   
   setVisionMode: (mode: AbyssState['visionMode']) => void;
   setCleanupActive: (v: boolean) => void;
@@ -19,6 +20,7 @@ interface AbyssState {
   setSelectedAnimal: (animal: any | null) => void;
   setCameraPreset: (preset: string) => void;
   setSubmarineRef: (ref: any) => void;
+  setCurrentRoom: (room: string | null) => void;
 }
 
 export const useAbyssStore = create<AbyssState>((set) => ({
@@ -28,6 +30,7 @@ export const useAbyssStore = create<AbyssState>((set) => ({
   selectedAnimal: null,
   cameraPreset: 'Wide',
   submarineRef: null,
+  currentRoom: null,
   
   setVisionMode: (mode) => set({ visionMode: mode }),
   setCleanupActive: (v) => set({ cleanupActive: v }),
@@ -37,4 +40,5 @@ export const useAbyssStore = create<AbyssState>((set) => ({
   setSelectedAnimal: (animal) => set({ selectedAnimal: animal }),
   setCameraPreset: (preset) => set({ cameraPreset: preset }),
   setSubmarineRef: (ref) => set({ submarineRef: ref }),
+  setCurrentRoom: (room) => set({ currentRoom: room }),
 }));

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useAbyssStore } from '../store/useAbyssStore';
 import { AnimalCard } from './AnimalCard';
+import { ROOMS, getRoom } from '../scene/interiorRooms';
 
 export function HUD() {
-  const { visionMode, setVisionMode, cleanupActive, setCleanupActive, cleanupStats, cameraPreset, setCameraPreset, selectedAnimal } = useAbyssStore();
+  const { visionMode, setVisionMode, cleanupActive, setCleanupActive, cleanupStats, cameraPreset, setCameraPreset, selectedAnimal, currentRoom, setCurrentRoom } = useAbyssStore();
   
   const [depth, setDepth] = useState(847.0);
   const [pressure, setPressure] = useState(84.7);
@@ -85,6 +86,53 @@ export function HUD() {
           ))}
         </div>
 
+        {/* Interior navigation: breadcrumb + mini-map */}
+        {currentRoom && (
+          <div className="holo-panel p-4 pointer-events-auto flex flex-col gap-3 absolute left-1/2 -translate-x-1/2 bottom-32 min-w-[320px]">
+            <div className="text-xs holo-text font-mono tracking-widest border-b border-[#00E5FF]/30 pb-2">
+              <span className="opacity-60">EXTERIOR</span>
+              <span className="opacity-60 mx-1">//</span>
+              <span className="opacity-60">INTERIOR</span>
+              <span className="opacity-60 mx-1">//</span>
+              <span className="text-[#00E5FF]">{getRoom(currentRoom)?.name.toUpperCase()}</span>
+            </div>
+            {/* Mini-map: submarine silhouette with room markers */}
+            <svg viewBox="0 0 160 40" className="w-full h-10">
+              <ellipse cx="80" cy="20" rx="70" ry="13" fill="none" stroke="#00E5FF" strokeOpacity="0.4" strokeWidth="1" />
+              <path d="M 40 7 L 55 2 L 55 7" fill="none" stroke="#00E5FF" strokeOpacity="0.4" strokeWidth="1" />
+              {ROOMS.map(room => {
+                // Map sub-relative X (-6..+7.5) to svg X (bow on the right)
+                const x = 80 + (room.center[0] / 7.5) * 62;
+                const active = room.id === currentRoom;
+                return (
+                  <g key={room.id}>
+                    <circle cx={x} cy={20} r={active ? 5 : 3.5} fill={active ? '#00E5FF' : 'transparent'} stroke="#00E5FF" strokeWidth="1">
+                      {active && <animate attributeName="r" values="4;6;4" dur="1.5s" repeatCount="indefinite" />}
+                    </circle>
+                  </g>
+                );
+              })}
+            </svg>
+            <div className="flex gap-2">
+              {ROOMS.map(room => (
+                <button
+                  key={room.id}
+                  onClick={() => setCurrentRoom(room.id)}
+                  className={`holo-button px-2 py-1.5 text-[10px] flex-1 whitespace-nowrap ${currentRoom === room.id ? 'active' : ''}`}
+                >
+                  {room.name.toUpperCase()}
+                </button>
+              ))}
+            </div>
+            <button
+              onClick={() => setCurrentRoom(null)}
+              className="holo-button px-3 py-1.5 text-[10px] font-bold tracking-widest"
+            >
+              ← EXIT TO EXTERIOR
+            </button>
+          </div>
+        )}
+
         {/* Selected Animal Card */}
         {selectedAnimal && (
           <div className="pointer-events-auto absolute right-6 top-48">
@@ -117,7 +165,7 @@ export function HUD() {
           {presets.map(preset => (
             <button 
               key={preset}
-              onClick={() => setCameraPreset(preset)}
+              onClick={() => { setCurrentRoom(null); setCameraPreset(preset); }}
               className={`holo-button px-3 py-1.5 text-[10px] whitespace-nowrap ${cameraPreset === preset ? 'active' : ''}`}
             >
               {preset.toUpperCase()}

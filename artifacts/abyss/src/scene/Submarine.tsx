@@ -2,10 +2,13 @@ import { useRef, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useAbyssStore } from '../store/useAbyssStore';
+import { SubmarineInterior } from './SubmarineInterior';
 
 export function Submarine() {
   const groupRef = useRef<THREE.Group>(null);
   const setSubmarineRef = useAbyssStore(s => s.setSubmarineRef);
+  const currentRoom = useAbyssStore(s => s.currentRoom);
+  const setCurrentRoom = useAbyssStore(s => s.setCurrentRoom);
   const lightsRef = useRef<THREE.Mesh[]>([]);
 
   useEffect(() => {
@@ -31,7 +34,21 @@ export function Submarine() {
   });
 
   return (
-    <group ref={groupRef} position={[0, 5, 0]}>
+    <group
+      ref={groupRef}
+      position={[0, 5, 0]}
+      onClick={(e) => {
+        // Clicking the sub from outside flies the camera into the hull
+        if (!currentRoom) {
+          e.stopPropagation();
+          setCurrentRoom('bridge');
+        }
+      }}
+      onPointerOver={() => { if (!currentRoom) document.body.style.cursor = 'pointer'; }}
+      onPointerOut={() => { document.body.style.cursor = 'default'; }}
+    >
+      {/* Interior rooms (visible once the camera clips inside the hull) */}
+      <SubmarineInterior />
       {/* Main Hull */}
       <mesh rotation={[Math.PI / 2, 0, Math.PI / 2]}>
         <capsuleGeometry args={[2, 12, 16, 32]} />
