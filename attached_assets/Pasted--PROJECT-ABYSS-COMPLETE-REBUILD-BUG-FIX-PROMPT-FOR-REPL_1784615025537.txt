@@ -1,0 +1,739 @@
+# **PROJECT ABYSS — COMPLETE REBUILD & BUG FIX PROMPT FOR REPLIT**
+
+## IMPORTANT
+
+This is **not a redesign**.
+
+This is a **complete polish pass** to transform Project Abyss into a **first-place-quality 3D hackathon project**.
+
+Just use the same prompt but just add about a small highlighted color area around the cursor so the user dosent lose its way and its easy to navigate
+Use the scrolling experience, cinematic camera transitions, information panels, and polished interactions from the reference website (**[https://veyra-autonomous-drive.vercel.app/vehicle](https://veyra-autonomous-drive.vercel.app/vehicle)**) **only as inspiration for interaction quality and user experience**. Do **not** copy its design, layout, assets, branding, or visuals. Project Abyss must remain a completely original submarine experience.
+
+The final experience should feel like a browser-based **interactive underwater documentary**, not a website.
+
+Every bug must be fixed.
+
+Every animation must be polished.
+
+Everything should feel premium.
+
+---
+
+# PRIMARY GOAL
+
+Create one of the most visually stunning browser-based 3D experiences ever built.
+
+This project is competing in a **3D Website Hackathon** where judging focuses on:
+
+* Creativity
+* Immersion
+* Visual Quality
+* Originality
+* Storytelling
+* Overall Experience
+
+The project should immediately make judges say:
+
+> **"This is unlike anything else in the competition."**
+
+---
+
+# REMOVE WEBSITE FEEL
+
+Do NOT make this feel like a normal website.
+
+Remove anything that resembles:
+
+Landing pages
+
+Hero banners
+
+Flat sections
+
+Cards
+
+Traditional scrolling
+
+Static pages
+
+Instead:
+
+Everything happens inside one continuous underwater world.
+
+---
+
+# FIX ALL CURRENT BUGS
+
+Before adding anything new:
+
+Inspect every interaction.
+
+Fix every broken animation.
+
+Fix every clipping issue.
+
+Fix every lighting issue.
+
+Fix every texture issue.
+
+Fix every shader issue.
+
+Fix every camera issue.
+
+Fix every collision issue.
+
+Fix every broken button.
+
+Fix every performance issue.
+
+Nothing should remain unfinished.
+
+---
+
+# FIX THE SUBMARINE MATERIALS
+
+Currently the submarine appears almost completely black.
+
+This is incorrect.
+
+Replace every material.
+
+The submarine should use realistic physically based rendering.
+
+Use:
+
+Titanium
+
+Brushed aluminum
+
+Carbon fiber
+
+Ceramic panels
+
+Pressure-resistant glass
+
+Chrome trim
+
+Matte scientific paint
+
+Tiny warning decals
+
+Soft blue LED strips
+
+Small orange emergency lights
+
+Reflective metal
+
+Visible rivets
+
+Mechanical joints
+
+Surface texture
+
+Wear marks
+
+Fine scratches
+
+Normal maps
+
+Micro details
+
+The submarine should feel expensive.
+
+Not plastic.
+
+Not black.
+
+Not flat.
+
+---
+
+# IMPROVE THE OCEAN COLORS
+
+Currently the ocean lacks realistic coloration.
+
+Replace the entire water system.
+
+The water should have realistic underwater color absorption.
+
+Near the surface:
+
+Bright turquoise
+
+Sunlight
+
+Blue gradients
+
+Moving caustics
+
+Mid depth:
+
+Deep blue
+
+Reduced visibility
+
+Soft volumetric lighting
+
+Deep ocean:
+
+Dark blue
+
+Indigo
+
+Almost black
+
+Only submarine lights illuminate the environment.
+
+Add:
+
+Real underwater fog
+
+Light shafts
+
+Water scattering
+
+Particle suspension
+
+Moving sediment
+
+Realistic bubbles
+
+Current distortion
+
+Everything should feel like real ocean footage.
+
+---
+
+# FIX ALL MARINE LIFE COLORS
+
+Current fish and animals do not look realistic.
+
+Replace textures and materials.
+
+Every marine animal should have scientifically believable coloration.
+
+Examples:
+
+Great White Shark
+
+Grey body
+
+White underside
+
+Natural skin texture
+
+Hammerhead Shark
+
+Realistic grey
+
+Blue Whale
+
+Dark blue
+
+Light belly
+
+Dolphins
+
+Smooth grey
+
+Subtle blue reflections
+
+Sea Turtle
+
+Natural shell
+
+Realistic skin
+
+Manta Ray
+
+Dark upper body
+
+White underside
+
+Jellyfish
+
+Semi-transparent
+
+Bioluminescent glow
+
+Octopus
+
+Adaptive skin
+
+Detailed suckers
+
+Coral
+
+Natural colors
+
+Not oversaturated
+
+Fish scales should shimmer realistically.
+
+Nothing should appear cartoonish.
+
+---
+
+# MARINE LIFE AI
+
+Every animal should move independently.
+
+Fish should school together.
+
+Sharks patrol naturally.
+
+Whales slowly migrate.
+
+Dolphins investigate the submarine.
+
+Sea turtles glide peacefully.
+
+Jellyfish pulse.
+
+Manta rays fly through the water.
+
+Large creatures occasionally appear unexpectedly.
+
+Nothing should loop obviously.
+
+---
+
+# MAKE THE SUBMARINE FULLY EXPLORABLE
+
+Currently users cannot enter the submarine.
+
+Fix this completely.
+
+Users should be able to:
+
+Click the cockpit.
+
+Double-click the observation dome.
+
+Press an Explore button.
+
+Automatically fly inside.
+
+No loading.
+
+No teleporting.
+
+Smooth cinematic transition.
+
+The camera passes naturally through the observation glass.
+
+---
+
+# FULL INTERIOR
+
+Model the entire interior.
+
+Rooms include:
+
+Captain's Bridge
+
+Cockpit
+
+Pilot Seat
+
+Observation Lounge
+
+Mission Control
+
+AI Navigation Room
+
+Research Lab
+
+Drone Bay
+
+Robotics Workshop
+
+Engine Room
+
+Battery Core
+
+Crew Quarters
+
+Medical Station
+
+Storage
+
+Maintenance Corridor
+
+Everything should be explorable.
+
+---
+
+# INTERACTIVE COCKPIT
+
+Every important button should function.
+
+Clickable buttons should activate:
+
+Sonar
+
+Exterior Lights
+
+Spotlights
+
+Thrusters
+
+Navigation
+
+Ocean Mapping
+
+AI Scan
+
+Cleanup Mode
+
+Camera Drones
+
+Robotic Arms
+
+Pressure Display
+
+Life Support
+
+Each button should animate.
+
+Displays update live.
+
+Lights respond.
+
+Audio feedback.
+
+No fake controls.
+
+---
+
+# HOLOGRAPHIC PANELS
+
+Replace static screens.
+
+Create floating holographic interfaces.
+
+Animated sonar.
+
+Live ocean map.
+
+Marine life tracker.
+
+Mission status.
+
+Depth.
+
+Pressure.
+
+Compass.
+
+Navigation.
+
+Pollution detection.
+
+Ocean health.
+
+Everything should animate.
+
+---
+
+# CAMERA EXPERIENCE
+
+Improve camera quality dramatically.
+
+The camera should feel like expensive cinema equipment.
+
+Add:
+
+Orbit controls
+
+Trackpad support
+
+Mouse drag
+
+Pinch zoom
+
+Smooth inertia
+
+Soft easing
+
+Momentum
+
+Precision movement
+
+Collision detection
+
+No clipping through objects
+
+Users should naturally explore.
+
+---
+
+# CINEMATIC CAMERA BUTTONS
+
+Create floating glass buttons.
+
+Examples:
+
+Front
+
+Rear
+
+Top
+
+Bottom
+
+Left
+
+Right
+
+Cockpit
+
+Engine
+
+Drone Bay
+
+Cleanup System
+
+Interior
+
+Every button performs a smooth cinematic flight.
+
+---
+
+# INFORMATION HOTSPOTS
+
+Just like premium product showcases.
+
+Place glowing hotspots around the submarine.
+
+Clicking opens floating information panels.
+
+Examples:
+
+AI Navigation System
+
+360° Sonar
+
+Titanium Hull
+
+Pressure Glass
+
+Drone Dock
+
+Mechanical Arms
+
+Ocean Cleanup AI
+
+Battery Core
+
+Thrusters
+
+Scientific Sensors
+
+Each information card should:
+
+Fade in smoothly.
+
+Contain elegant animations.
+
+Close naturally.
+
+Never block the scene.
+
+---
+
+# IMPROVE THE SCROLL EXPERIENCE
+
+The scrolling should feel cinematic.
+
+Not webpage scrolling.
+
+Scrolling should move the camera naturally around the submarine.
+
+Examples:
+
+Orbit around the front.
+
+Move underneath.
+
+Travel beside.
+
+Reveal robotic arms.
+
+Zoom toward cockpit.
+
+Fly inside.
+
+Reveal engine room.
+
+Exit through another side.
+
+Continue around.
+
+Scrolling should tell a story.
+
+Every scroll position reveals something new.
+
+No dead scrolling.
+
+No empty sections.
+
+---
+
+# OCEAN CLEANUP SYSTEM
+
+Expand this dramatically.
+
+The submarine becomes an AI environmental guardian.
+
+When activated:
+
+Deploy sonar.
+
+AI scans ocean.
+
+Highlights:
+
+Plastic bottles
+
+Fishing nets
+
+Plastic bags
+
+Oil spills
+
+Microplastics
+
+Metal
+
+Glass
+
+Rubber
+
+Deploy robotic arms.
+
+Launch autonomous drones.
+
+Collect waste.
+
+Avoid wildlife.
+
+Live mission statistics update.
+
+Water becomes cleaner.
+
+Fish return.
+
+Coral recovers.
+
+The visitor literally watches the environment heal.
+
+---
+
+# MAKE EVERYTHING MORE 3D
+
+Nothing should feel flat.
+
+Everything should exist in real 3D.
+
+The visitor should constantly perceive depth.
+
+Improve:
+
+Camera movement
+
+Lighting
+
+Particle systems
+
+Ocean floor
+
+Coral
+
+Shipwrecks
+
+Marine animals
+
+Submarine
+
+Interior
+
+Holograms
+
+User interface
+
+Everything.
+
+---
+
+# VISUAL QUALITY
+
+Upgrade everything to cinematic quality.
+
+Use:
+
+PBR materials
+
+HDR lighting
+
+Bloom
+
+Volumetric lighting
+
+Real caustics
+
+Real water refraction
+
+Ambient occlusion
+
+Screen-space reflections
+
+Depth of field
+
+Motion blur
+
+Film grain
+
+High-resolution textures
+
+Soft shadows
+
+Realistic underwater atmosphere
+
+---
+
+# PERFORMANCE
+
+Despite the improvements:
+
+Maintain smooth performance.
+
+Implement:
+
+LOD
+
+GPU Instancing
+
+Frustum Culling
+
+Lazy Loading
+
+Texture Compression
+
+Efficient Particle Systems
+
+Optimized Shaders
+
+Adaptive Quality Settings
+
+Responsive Desktop
+
+Responsive Mobile
+
+Stable FPS
+
+---
+
+# FINAL GOAL
+
+The finished experience should **not look like a website**. It should feel like a **photorealistic, interactive underwater exploration simulator** where users freely orbit around a beautifully engineered submarine, zoom into every detail, enter its fully modeled interior, interact with functional cockpit systems, activate AI-powered ocean cleanup missions, and observe lifelike marine animals swimming naturally throughout a richly detailed underwater world. Every interaction should be smooth, every material should be realistic, every button should work flawlessly, and every camera movement should feel cinematic. The final project should leave judges with the feeling that they explored a real underwater environment through a cutting-edge browser experience, delivering the level of immersion, originality, polish, and visual storytelling expected from a first-place 3D web design hackathon submission.

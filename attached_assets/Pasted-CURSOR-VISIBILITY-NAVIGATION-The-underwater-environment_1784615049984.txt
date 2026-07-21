@@ -1,0 +1,29 @@
+CURSOR VISIBILITY & NAVIGATION
+
+The underwater environment contains dark areas, deep blue water, fog, particles, and complex 3D scenes, so the user's cursor must always remain easy to locate without breaking immersion.
+
+Replace the default browser cursor with a custom underwater-inspired cursor that feels like part of the environment.
+
+Requirements:
+
+Add a small, soft bioluminescent glow surrounding the cursor at all times.
+Use a subtle cyan, aqua, or soft blue glow that matches the underwater color palette.
+The glow should be just large enough to help users quickly locate the cursor, but never distract from the scene.
+Add a faint underwater shimmer or ripple effect that follows the cursor naturally, as if light is moving through water.
+The cursor movement should feel smooth and premium with slight inertia, while remaining highly responsive.
+When hovering over any interactive object (buttons, submarine hotspots, cockpit controls, information panels, marine life interactions, or camera controls), the glow should gently increase in size and brightness to indicate the object is clickable.
+When the user clicks, generate a small expanding sonar pulse or water ripple animation centered on the cursor that fades naturally.
+The glow intensity should automatically adjust depending on the background so the cursor remains visible against both bright shallow water and dark deep-ocean environments.
+Ensure the cursor enhancement works correctly with OrbitControls, mouse dragging, trackpad navigation, touch gestures, and pinch-to-zoom without interfering with camera controls.
+The cursor should never feel oversized or artificial—it should feel like a natural extension of the underwater environment.
+Interaction Feedback
+
+When hovering interactive elements:
+
+Slightly enlarge the glow.
+Add a soft magnetic attraction toward buttons and hotspots.
+Display a subtle animated ring around the cursor indicating interactivity.
+Smoothly return to the normal glow after leaving the object.
+Final Goal
+
+The cursor should feel like a bioluminescent underwater navigation beacon, making it impossible for users to lose track of it while preserving the premium cinematic aesthetic. It should improve usability without ever distracting from the immersive 3D experience, ensuring effortless navigation throughout Project Abyss.
