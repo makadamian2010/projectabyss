@@ -9,7 +9,13 @@ export function Submarine() {
   const setSubmarineRef = useAbyssStore(s => s.setSubmarineRef);
   const currentRoom = useAbyssStore(s => s.currentRoom);
   const setCurrentRoom = useAbyssStore(s => s.setCurrentRoom);
+  const freeRoamActive = useAbyssStore(s => s.freeRoamActive);
+  const submarineMovement = useAbyssStore(s => s.submarineMovement);
   const lightsRef = useRef<THREE.Mesh[]>([]);
+  
+  // Store heading and velocity for WASD movement
+  const heading = useRef(0);
+  const velocity = useRef(new THREE.Vector3(0, 0, 0));
 
   useEffect(() => {
     if (groupRef.current) {
@@ -17,10 +23,44 @@ export function Submarine() {
     }
   }, [setSubmarineRef]);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     const t = state.clock.getElapsedTime();
-    if (groupRef.current) {
-      groupRef.current.position.y = Math.sin(t * 0.5) * 0.3 + 5; // Base height around 5
+    if (!groupRef.current) return;
+    
+    if (freeRoamActive) {
+      // WASD-driven movement
+      const movement = submarineMovement;
+      
+      // Turn
+      heading.current += movement.turn * delta * 1.2;
+      
+      // Forward/backward along heading
+      const speed = movement.forward * 8 * delta;
+      velocity.current.x += Math.sin(heading.current) * speed;
+      velocity.current.z += Math.cos(heading.current) * speed;
+      
+      // Depth
+      velocity.current.y += movement.depth * 6 * delta;
+      
+      // Apply damping
+      velocity.current.multiplyScalar(0.98);
+      
+      // Update position
+      groupRef.current.position.add(velocity.current);
+      
+      // Clamp depth
+      groupRef.current.position.y = Math.max(-50, Math.min(50, groupRef.current.position.y));
+      
+      // Banking/pitching based on movement
+      groupRef.current.rotation.y = heading.current;
+      groupRef.current.rotation.z = -movement.turn * 0.15;
+      groupRef.current.rotation.x = -movement.forward * 0.08 + Math.sin(t * 0.4) * 0.01;
+      
+      // Subtle float on top of movement
+      groupRef.current.position.y += Math.sin(t * 0.5) * 0.1;
+    } else {
+      // Gentle idle float animation
+      groupRef.current.position.y = Math.sin(t * 0.5) * 0.3 + 5;
       groupRef.current.rotation.z = Math.sin(t * 0.3) * 0.01;
       groupRef.current.rotation.x = Math.sin(t * 0.4) * 0.02;
     }

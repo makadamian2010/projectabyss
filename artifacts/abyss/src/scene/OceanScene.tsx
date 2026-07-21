@@ -9,6 +9,7 @@ import { WaterEffects } from './WaterEffects';
 import { MarineLife } from './MarineLife';
 import { CleanupMode } from './CleanupMode';
 import { CameraControls } from './CameraControls';
+import { WASDController } from './WASDController';
 
 export function OceanScene() {
   const visionMode = useAbyssStore(s => s.visionMode);
@@ -19,6 +20,7 @@ export function OceanScene() {
       <directionalLight position={[0, 100, 0]} color="#ffffff" intensity={0.2} />
       
       <CameraControls />
+      <WASDController />
       <Submarine />
       <OceanFloor />
       <WaterEffects />

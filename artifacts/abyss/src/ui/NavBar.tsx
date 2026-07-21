@@ -1,0 +1,54 @@
+import { useAbyssStore } from '../store/useAbyssStore';
+
+export function NavBar() {
+  const showAbout = useAbyssStore(s => s.showAbout);
+  const setShowAbout = useAbyssStore(s => s.setShowAbout);
+  const tourActive = useAbyssStore(s => s.tourActive);
+  const setTourActive = useAbyssStore(s => s.setTourActive);
+  const setFreeRoamActive = useAbyssStore(s => s.setFreeRoamActive);
+  const setTourProgress = useAbyssStore(s => s.setTourProgress);
+  const setCurrentTourStop = useAbyssStore(s => s.setCurrentTourStop);
+  
+  const handleSkipToExplore = () => {
+    setTourActive(false);
+    setFreeRoamActive(true);
+    setTourProgress(1);
+    setCurrentTourStop(7);
+  };
+  
+  return (
+    <div className="absolute top-0 left-0 right-0 z-20 pointer-events-none">
+      <div className="flex items-center justify-between p-4">
+        {/* Logo / Title */}
+        <div className="holo-panel px-5 py-3 pointer-events-auto">
+          <h1 
+            className="text-xl font-bold tracking-[0.3em] holo-text cursor-pointer hover:scale-105 transition-transform"
+            style={{ fontFamily: 'var(--font-display)' }}
+            onClick={() => setShowAbout(false)}
+          >
+            PROJECT ABYSS
+          </h1>
+        </div>
+        
+        {/* Nav Links */}
+        <div className="flex gap-3 pointer-events-auto">
+          {tourActive && (
+            <button
+              onClick={handleSkipToExplore}
+              className="holo-button px-4 py-2 text-xs font-bold tracking-wider"
+            >
+              SKIP TO EXPLORE
+            </button>
+          )}
+          
+          <button
+            onClick={() => setShowAbout(!showAbout)}
+            className={`holo-button px-4 py-2 text-xs font-bold tracking-wider ${showAbout ? 'active' : ''}`}
+          >
+            ABOUT
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

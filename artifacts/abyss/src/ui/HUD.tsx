@@ -4,11 +4,12 @@ import { AnimalCard } from './AnimalCard';
 import { ROOMS, getRoom } from '../scene/interiorRooms';
 
 export function HUD() {
-  const { visionMode, setVisionMode, cleanupActive, setCleanupActive, cleanupStats, cameraPreset, setCameraPreset, selectedAnimal, currentRoom, setCurrentRoom } = useAbyssStore();
+  const { visionMode, setVisionMode, cleanupActive, setCleanupActive, cleanupStats, cameraPreset, setCameraPreset, selectedAnimal, currentRoom, setCurrentRoom, tickCleanupStats, tourActive } = useAbyssStore();
   
   const [depth, setDepth] = useState(847.0);
   const [pressure, setPressure] = useState(84.7);
   const [temp, setTemp] = useState(2.3);
+  const [statsUpdating, setStatsUpdating] = useState(false);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -18,15 +19,31 @@ export function HUD() {
     }, 1000);
     return () => clearInterval(interval);
   }, []);
+  
+  // Auto-update cleanup stats while active
+  useEffect(() => {
+    if (!cleanupActive) return;
+    
+    const interval = setInterval(() => {
+      tickCleanupStats();
+      setStatsUpdating(true);
+      setTimeout(() => setStatsUpdating(false), 400);
+    }, 2000 + Math.random() * 2000); // Random interval 2-4s
+    
+    return () => clearInterval(interval);
+  }, [cleanupActive, tickCleanupStats]);
 
   const presets = ['Front', 'Rear', 'Top', 'Cockpit', 'Observation Dome', 'Thrusters', 'Drone Bay', 'Wide'];
   const visionModes = ['normal', 'sonar', 'thermal', 'nightvision', 'ai', 'wildlife'] as const;
 
+  // Hide most HUD during tour
+  const hideDuringTour = tourActive;
+  
   return (
     <div className="absolute inset-0 pointer-events-none z-10 flex flex-col justify-between p-6">
       
       {/* Top Left: Mission Status */}
-      <div className="flex justify-between items-start">
+      <div className={`flex justify-between items-start transition-opacity duration-500 ${hideDuringTour ? 'opacity-0' : 'opacity-100'}`}>
         <div className="holo-panel p-4 holo-text font-mono text-sm inline-flex flex-col gap-2 pointer-events-auto">
           <div className="flex items-center gap-2">
             <span className="w-3 h-3 bg-[#00E5FF] animate-pulse"></span>
@@ -51,18 +68,22 @@ export function HUD() {
             <div className="flex flex-col gap-2 w-full text-xs mt-2 font-mono holo-text">
               <div className="flex justify-between">
                 <span>OCEAN HEALTH:</span>
-                <span className="text-[#00E5FF]">{cleanupStats.oceanHealth.toFixed(1)}%</span>
+                <span className={`text-[#00E5FF] ${statsUpdating ? 'stats-updating' : ''}`}>{cleanupStats.oceanHealth.toFixed(1)}%</span>
               </div>
               <div className="w-full h-2 bg-black/50 border border-[#00E5FF]/30">
                 <div className="h-full bg-[#00E5FF] transition-all duration-1000" style={{ width: `${cleanupStats.oceanHealth}%` }}></div>
               </div>
               <div className="flex justify-between mt-1">
                 <span>PLASTIC REMOVED:</span>
-                <span>{cleanupStats.plasticRemoved} kg</span>
+                <span className={statsUpdating ? 'stats-updating' : ''}>{cleanupStats.plasticRemoved.toFixed(1)} kg</span>
+              </div>
+              <div className="flex justify-between">
+                <span>DEBRIS COLLECTED:</span>
+                <span className={statsUpdating ? 'stats-updating' : ''}>{cleanupStats.debrisCollected}</span>
               </div>
               <div className="flex justify-between">
                 <span>ANIMALS PROTECTED:</span>
-                <span>{cleanupStats.animalsProtected}</span>
+                <span className={statsUpdating ? 'stats-updating' : ''}>{cleanupStats.animalsProtected}</span>
               </div>
             </div>
           )}
@@ -70,7 +91,7 @@ export function HUD() {
       </div>
 
       {/* Middle side panels */}
-      <div className="flex justify-between items-center flex-1 my-6">
+      <div className={`flex justify-between items-center flex-1 my-6 transition-opacity duration-500 ${hideDuringTour ? 'opacity-0' : 'opacity-100'}`}>
         
         {/* Left side: Vision Mode */}
         <div className="holo-panel p-3 pointer-events-auto flex flex-col gap-2">
@@ -142,7 +163,7 @@ export function HUD() {
       </div>
 
       {/* Bottom Layout */}
-      <div className="flex justify-between items-end">
+      <div className={`flex justify-between items-end transition-opacity duration-500 ${hideDuringTour ? 'opacity-0' : 'opacity-100'}`}>
         
         {/* Bottom Left: Diagnostics */}
         <div className="holo-panel p-3 text-xs holo-text font-mono flex flex-col gap-2 pointer-events-auto">

@@ -82,7 +82,8 @@ export function CleanupMode() {
     updateCleanupStats({
       plasticRemoved: useAbyssStore.getState().cleanupStats.plasticRemoved + weight,
       oceanHealth: Math.min(100, useAbyssStore.getState().cleanupStats.oceanHealth + 0.5),
-      animalsProtected: useAbyssStore.getState().cleanupStats.animalsProtected + Math.floor(Math.random() * 3)
+      animalsProtected: useAbyssStore.getState().cleanupStats.animalsProtected + Math.floor(Math.random() * 3),
+      debrisCollected: useAbyssStore.getState().cleanupStats.debrisCollected + 1,
     });
   };
 

@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { CockpitControlPanel } from './CockpitControlPanel';
 
 /**
  * Interior rooms rendered inside the submarine group (sub-relative coords).
@@ -218,6 +219,9 @@ export function SubmarineInterior() {
         <HoloScreen position={[3.9, 0.5, 0.7]} rotation={[0, 0.5, 0]} size={[1.1, 0.65]} />
         <HoloScreen position={[4.05, 0.55, 0]} rotation={[0, 0, 0]} size={[1.3, 0.75]} />
         <pointLight position={[1.8, 0.8, 0]} color="#7fd4ff" intensity={0.6} distance={5} />
+        
+        {/* Cockpit Control Panel */}
+        <CockpitControlPanel />
       </group>
 
       {/* ===== AI Command Center (x -5.2 .. -0.6) ===== */}

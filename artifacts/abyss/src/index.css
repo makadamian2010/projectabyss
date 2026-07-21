@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Mono:wght@400;700&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
@@ -11,7 +12,8 @@
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
   
-  --font-mono: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-mono: 'Space Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-display: 'Orbitron', 'Space Mono', sans-serif;
 }
 
 :root, .dark {
@@ -27,6 +29,9 @@
   
   --destructive: 0 100% 60%;
   --destructive-foreground: 0 0% 100%;
+  
+  --accent: 180 100% 35%; /* dark teal */
+  --accent-foreground: 187 100% 50%;
 }
 
 * {
@@ -164,4 +169,86 @@ html.abyss-cursor-active * {
 @keyframes abyss-cursor-sonar {
   0% { transform: scale(1); opacity: 0.9; }
   100% { transform: scale(6); opacity: 0; }
+}
+
+/* Scroll-driven tour styles */
+.tour-info-panel {
+  animation: tourPanelFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes tourPanelFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(30px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.tour-progress-bar {
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Scrollbar styling for virtual scroll container */
+.virtual-scroll-proxy::-webkit-scrollbar {
+  width: 0;
+  display: none;
+}
+
+/* WASD key hint animations */
+.wasd-hint {
+  animation: wasdHintFloat 3s ease-in-out infinite;
+}
+
+@keyframes wasdHintFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+/* Control panel button glow */
+.control-button-glow {
+  animation: controlButtonPulse 2s ease-in-out infinite;
+}
+
+@keyframes controlButtonPulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+/* About page overlay */
+.about-overlay {
+  animation: aboutOverlaySlideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes aboutOverlaySlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Scroll indicator */
+.scroll-indicator {
+  animation: scrollBounce 2s ease-in-out infinite;
+}
+
+@keyframes scrollBounce {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(10px); opacity: 0.6; }
+}
+
+/* Cleanup stats live update flash */
+@keyframes statsFlash {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; color: #66ffd9; }
+}
+
+.stats-updating {
+  animation: statsFlash 0.4s ease-out;
 }
