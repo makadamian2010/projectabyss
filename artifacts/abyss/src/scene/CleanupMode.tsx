@@ -104,7 +104,7 @@ export function CleanupMode() {
         
         return (
           <group key={debris.id} position={debris.pos}>
-            <mesh onClick={() => handleCollect(debris.id, debris.weight)}>
+            <mesh onPointerOver={(e) => { e.stopPropagation(); document.body.style.cursor = "pointer"; }} onPointerOut={() => { document.body.style.cursor = ""; }} onClick={() => handleCollect(debris.id, debris.weight)}>
               <boxGeometry args={[0.8, 0.8, 0.8]} />
               <meshStandardMaterial color="#555555" roughness={0.9} />
               <meshBasicMaterial color="#FF9500" wireframe />

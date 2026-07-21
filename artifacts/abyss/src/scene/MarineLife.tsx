@@ -134,7 +134,7 @@ export function MarineLife() {
   return (
     <group>
       {/* Whale */}
-      <group ref={whaleRef} onClick={(e) => { e.stopPropagation(); setSelectedAnimal(ANIMAL_DATA.whale); }}>
+      <group ref={whaleRef} onPointerOver={(e) => { e.stopPropagation(); document.body.style.cursor = "pointer"; }} onPointerOut={() => { document.body.style.cursor = ""; }} onClick={(e) => { e.stopPropagation(); setSelectedAnimal(ANIMAL_DATA.whale); }}>
         <mesh>
           <capsuleGeometry args={[2, 10, 16, 32]} />
           <meshStandardMaterial color="#1c3a5c" />
@@ -147,7 +147,7 @@ export function MarineLife() {
       </group>
 
       {/* Shark */}
-      <group ref={sharkRef} onClick={(e) => { e.stopPropagation(); setSelectedAnimal(ANIMAL_DATA.shark); }}>
+      <group ref={sharkRef} onPointerOver={(e) => { e.stopPropagation(); document.body.style.cursor = "pointer"; }} onPointerOut={() => { document.body.style.cursor = ""; }} onClick={(e) => { e.stopPropagation(); setSelectedAnimal(ANIMAL_DATA.shark); }}>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.1, 0.8, 4, 16]} />
           <meshStandardMaterial color="#555555" />
@@ -161,7 +161,7 @@ export function MarineLife() {
       </group>
 
       {/* Turtle */}
-      <group ref={turtleRef} onClick={(e) => { e.stopPropagation(); setSelectedAnimal(ANIMAL_DATA.turtle); }}>
+      <group ref={turtleRef} onPointerOver={(e) => { e.stopPropagation(); document.body.style.cursor = "pointer"; }} onPointerOut={() => { document.body.style.cursor = ""; }} onClick={(e) => { e.stopPropagation(); setSelectedAnimal(ANIMAL_DATA.turtle); }}>
         {/* Shell */}
         <mesh scale={[1.2, 0.5, 1.5]}>
           <sphereGeometry args={[1, 16, 16]} />
@@ -180,7 +180,7 @@ export function MarineLife() {
       </group>
 
       {/* Manta Ray */}
-      <group ref={rayRef} onClick={(e) => { e.stopPropagation(); setSelectedAnimal(ANIMAL_DATA.ray); }}>
+      <group ref={rayRef} onPointerOver={(e) => { e.stopPropagation(); document.body.style.cursor = "pointer"; }} onPointerOut={() => { document.body.style.cursor = ""; }} onClick={(e) => { e.stopPropagation(); setSelectedAnimal(ANIMAL_DATA.ray); }}>
         {/* Wing Left */}
         <mesh position={[-1.5, 0, 0]} rotation={[0, 0, 0.2]}>
           <boxGeometry args={[3, 0.1, 2]} />
@@ -200,7 +200,7 @@ export function MarineLife() {
       </group>
 
       {/* Giant Squid */}
-      <group ref={squidRef} position={[0, -40, 0]} onClick={(e) => { e.stopPropagation(); setSelectedAnimal(ANIMAL_DATA.squid); }}>
+      <group ref={squidRef} position={[0, -40, 0]} onPointerOver={(e) => { e.stopPropagation(); document.body.style.cursor = "pointer"; }} onPointerOut={() => { document.body.style.cursor = ""; }} onClick={(e) => { e.stopPropagation(); setSelectedAnimal(ANIMAL_DATA.squid); }}>
         {/* Mantle */}
         <mesh>
           <coneGeometry args={[1.5, 6, 16]} />
