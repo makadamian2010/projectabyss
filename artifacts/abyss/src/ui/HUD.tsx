@@ -5,7 +5,19 @@ import { ROOMS, getRoom } from '../scene/interiorRooms';
 import { OCEAN_REGIONS } from '../scene/regions';
 
 export function HUD() {
-  const { visionMode, setVisionMode, cleanupActive, setCleanupActive, cleanupStats, cameraPreset, setCameraPreset, selectedAnimal, currentRoom, setCurrentRoom, tickCleanupStats, tourActive, currentRegion } = useAbyssStore();
+  const visionMode = useAbyssStore(s => s.visionMode);
+  const setVisionMode = useAbyssStore(s => s.setVisionMode);
+  const cleanupActive = useAbyssStore(s => s.cleanupActive);
+  const setCleanupActive = useAbyssStore(s => s.setCleanupActive);
+  const cleanupStats = useAbyssStore(s => s.cleanupStats);
+  const cameraPreset = useAbyssStore(s => s.cameraPreset);
+  const setCameraPreset = useAbyssStore(s => s.setCameraPreset);
+  const selectedAnimal = useAbyssStore(s => s.selectedAnimal);
+  const currentRoom = useAbyssStore(s => s.currentRoom);
+  const setCurrentRoom = useAbyssStore(s => s.setCurrentRoom);
+  const tickCleanupStats = useAbyssStore(s => s.tickCleanupStats);
+  const tourActive = useAbyssStore(s => s.tourActive);
+  const currentRegion = useAbyssStore(s => s.currentRegion);
   
   const [depth, setDepth] = useState(847.0);
   const [pressure, setPressure] = useState(84.7);

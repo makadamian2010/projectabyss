@@ -268,26 +268,48 @@ export function ExpandedMarineLife() {
         const data = SPECIES_DATA[animal.species];
         
         return (
-          <group
-            key={animal.id}
-            position={animal.pos}
-            scale={animal.scale}
-            onPointerOver={(e) => {
-              e.stopPropagation();
-              document.body.style.cursor = "pointer";
-            }}
-            onPointerOut={() => {
-              document.body.style.cursor = "";
-            }}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedAnimal(data);
-            }}
-          >
-            <AnimalMesh species={animal.species} velocity={animal.vel} isAI={isAI} />
-          </group>
+          <AnimalGroup 
+            key={animal.id} 
+            animal={animal} 
+            data={data} 
+            isAI={isAI} 
+            setSelectedAnimal={setSelectedAnimal} 
+          />
         );
       })}
+    </group>
+  );
+}
+
+function AnimalGroup({ animal, data, isAI, setSelectedAnimal }: { animal: Animal; data: any; isAI: boolean; setSelectedAnimal: any }) {
+  const groupRef = useRef<THREE.Group>(null);
+  
+  useFrame((state) => {
+    if (groupRef.current) {
+      groupRef.current.position.copy(animal.pos);
+      // Distance culling
+      const distSq = state.camera.position.distanceToSquared(animal.pos);
+      groupRef.current.visible = distSq < 40000; // ~200 units
+    }
+  });
+
+  return (
+    <group
+      ref={groupRef}
+      scale={animal.scale}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={() => {
+        document.body.style.cursor = "";
+      }}
+      onClick={(e) => {
+        e.stopPropagation();
+        setSelectedAnimal(data);
+      }}
+    >
+      <AnimalMesh species={animal.species} velocity={animal.vel} isAI={isAI} />
     </group>
   );
 }

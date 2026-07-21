@@ -1,9 +1,11 @@
 import { useRef, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { useAbyssStore } from '../store/useAbyssStore';
 
 export function HydrothermalVents() {
   const particleGroupRefs = useRef<THREE.Group[]>([]);
+  const quality = useAbyssStore(s => s.quality);
   
   const vents = useMemo(() => {
     return [
@@ -45,7 +47,9 @@ export function HydrothermalVents() {
     });
   }, [vents]);
   
-  useFrame(() => {
+  useFrame((state) => {
+    if (quality === 'low') return; // Skip updating particles on low quality
+    
     particleSystems.forEach((system, ventIdx) => {
       const positions = system.points.geometry.attributes.position.array as Float32Array;
       const velocities = system.velocities;
@@ -67,6 +71,9 @@ export function HydrothermalVents() {
   
   return (
     <group>
+      {/* 1 shared point light for the entire vent area to save GPU instead of 4 */}
+      {quality === 'high' && <pointLight position={[180, -35, 185]} color="#ff5500" intensity={2} distance={60} />}
+      
       {vents.map((vent, i) => (
         <group key={`vent-${i}`} position={vent.pos} scale={vent.scale}>
           {/* Vent structure - rocky chimney */}
@@ -90,21 +97,15 @@ export function HydrothermalVents() {
             />
           </mesh>
           
-          {/* Point light for glow */}
-          <pointLight
-            position={[0, 10, 0]}
-            color="#ff5500"
-            intensity={3}
-            distance={25}
-          />
-          
           {/* Rising particles (hot water/minerals) */}
-          <group
-            ref={el => { if (el) particleGroupRefs.current[i] = el; }}
-            position={[0, 10, 0]}
-          >
-            <primitive object={particleSystems[i].points} />
-          </group>
+          {quality !== 'low' && (
+            <group
+              ref={el => { if (el) particleGroupRefs.current[i] = el; }}
+              position={[0, 10, 0]}
+            >
+              <primitive object={particleSystems[i].points} />
+            </group>
+          )}
           
           {/* Surrounding rocks */}
           {Array.from({ length: 6 }).map((_, j) => {

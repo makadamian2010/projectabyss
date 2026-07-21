@@ -40,6 +40,7 @@ const tempVec4 = new THREE.Vector3();
 
 export function FishSchools() {
   const submarineRef = useAbyssStore(s => s.submarineRef);
+  const quality = useAbyssStore(s => s.quality);
   
   // Multiple schools in different regions
   const schools = useMemo(() => [
@@ -57,20 +58,38 @@ export function FishSchools() {
   const upVector = useMemo(() => new THREE.Vector3(0, 0, 1), []);
   const subPosCache = useMemo(() => new THREE.Vector3(), []);
   
-  useFrame(() => {
+  // Pre-calculate bounding spheres
+  useMemo(() => {
+    schools.forEach((school, i) => {
+      const mesh = instancedRefs.current[i];
+      if (mesh) {
+        mesh.boundingSphere = new THREE.Sphere(school.boids[0].center, school.boids[0].radius + 10);
+      }
+    });
+  }, [schools]);
+
+  useFrame((state) => {
     const subPosRef = submarineRef?.current?.position;
     if (subPosRef) {
       subPosCache.copy(subPosRef);
     } else {
       subPosCache.set(0, 0, 0);
     }
+    const cameraPos = state.camera.position;
     
     schools.forEach((school, schoolIdx) => {
       const mesh = instancedRefs.current[schoolIdx];
       if (!mesh) return;
       
+      const center = school.boids[0].center;
+      // Distance culling
+      if (cameraPos.distanceToSquared(center) > 25000 + school.boids[0].radius * school.boids[0].radius) {
+        return; // Too far, skip updates
+      }
+      
       const boids = school.boids;
-      const boidCount = boids.length;
+      // Reduce boid count on lower quality
+      const boidCount = quality === 'low' ? Math.floor(boids.length / 3) : quality === 'medium' ? Math.floor(boids.length / 1.5) : boids.length;
       
       // Cap neighbor checks to avoid O(n²) - sample max 8 neighbors
       const maxNeighborChecks = Math.min(8, boidCount - 1);
@@ -143,6 +162,13 @@ export function FishSchools() {
         dummy.position.copy(boid.pos);
         dummy.quaternion.setFromUnitVectors(upVector, tempVec1.copy(boid.vel).normalize());
         dummy.scale.set(school.size, school.size, school.size);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(i, dummy.matrix);
+      }
+      
+      // Hide the rest if quality is lower
+      for (let i = boidCount; i < boids.length; i++) {
+        dummy.scale.set(0, 0, 0);
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
       }

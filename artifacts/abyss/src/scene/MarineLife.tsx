@@ -114,9 +114,14 @@ export function MarineLife() {
     if (!fishRef.current) return;
     const subPos = submarineRef?.current?.position || fallbackSubPos;
 
+    const cameraPos = state.camera.position;
+    
     boidsData.forEach((boid, i) => {
+      if (cameraPos.distanceToSquared(boid.pos) > 40000) return; // distance culling
+      
       // Very simple flocking/orbiting center
       tempCenterForce.copy(tempCenterVec).sub(boid.pos).normalize().multiplyScalar(0.01);
+
       
       // Flee submarine
       const distToSub = boid.pos.distanceTo(subPos);

@@ -66,6 +66,10 @@ interface AbyssState {
   
   setShowAbout: (show: boolean) => void;
   
+  // Performance
+  quality: 'low' | 'medium' | 'high';
+  setQuality: (quality: 'low' | 'medium' | 'high') => void;
+  
   // Auto-update cleanup stats while active
   tickCleanupStats: () => void;
 }
@@ -93,6 +97,7 @@ export const useAbyssStore = create<AbyssState>((set, get) => ({
   currentRegion: null,
   
   showAbout: false,
+  quality: 'high',
   
   toasts: [],
   
@@ -134,6 +139,7 @@ export const useAbyssStore = create<AbyssState>((set, get) => ({
   setCurrentRegion: (region) => set({ currentRegion: region }),
   
   setShowAbout: (show) => set({ showAbout: show }),
+  setQuality: (quality) => set({ quality }),
   
   tickCleanupStats: () => {
     const state = get();

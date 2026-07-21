@@ -24,7 +24,7 @@ export function ScrollTourController() {
   useEffect(() => {
     if (!tourActive || freeRoamActive) return;
 
-    const { setTourProgress, setCurrentTourStop, setFreeRoamActive, tourProgress } = useAbyssStore.getState();
+    const { setTourProgress, setCurrentTourStop, setFreeRoamActive, setTourActive, tourProgress } = useAbyssStore.getState();
 
     // Initialize from the store so returning to the tour restarts cleanly
     // instead of resuming from a stale internal position.
@@ -65,6 +65,10 @@ export function ScrollTourController() {
 
       // Release into free roam at the very end of the tour
       if (progress > 0.98 && target.current >= VIRTUAL_MAX - 1) {
+        // Enter the SAME exploration state as "Skip to Explore":
+        // tour off + free roam on, so the full HUD/controls initialize
+        // identically regardless of entry path.
+        setTourActive(false);
         setFreeRoamActive(true);
         return; // stop the loop; effect cleanup runs via state change
       }

@@ -121,9 +121,13 @@ export function OceanFloorDecoration() {
   // Animate kelp swaying
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
+    const cameraPos = state.camera.position;
     
     if (kelpInstancesRef.current) {
+      let updated = false;
       decorationData.kelps.forEach((kelp, i) => {
+        if (cameraPos.distanceToSquared(kelp.pos) > 25000) return; // ~158 units
+        updated = true;
         dummyKelp.position.copy(kelp.pos);
         dummyKelp.scale.set(0.5, kelp.scale, 0.5);
         dummyKelp.rotation.set(
@@ -134,12 +138,17 @@ export function OceanFloorDecoration() {
         dummyKelp.updateMatrix();
         kelpInstancesRef.current!.setMatrixAt(i, dummyKelp.matrix);
       });
-      kelpInstancesRef.current.instanceMatrix.needsUpdate = true;
+      if (updated) kelpInstancesRef.current.instanceMatrix.needsUpdate = true;
     }
     
     // Animate bioluminescent coral glow
     if (coralInstancesRef.current) {
+      let updated = false;
+      let colorUpdated = false;
       decorationData.corals.forEach((coral, i) => {
+        if (cameraPos.distanceToSquared(coral.pos) > 25000) return;
+        updated = true;
+        
         dummyCoral.position.copy(coral.pos);
         dummyCoral.scale.copy(coral.scale);
         dummyCoral.rotation.y = coral.rotation;
@@ -151,12 +160,13 @@ export function OceanFloorDecoration() {
           const pulse = 0.8 + Math.sin(t * 2 + i * 0.5) * 0.2;
           tempColor.copy(coral.color).multiplyScalar(pulse);
           coralInstancesRef.current!.setColorAt(i, tempColor);
+          colorUpdated = true;
         } else {
           coralInstancesRef.current!.setColorAt(i, coral.color);
         }
       });
-      coralInstancesRef.current.instanceMatrix.needsUpdate = true;
-      if (coralInstancesRef.current.instanceColor) {
+      if (updated) coralInstancesRef.current.instanceMatrix.needsUpdate = true;
+      if (colorUpdated && coralInstancesRef.current.instanceColor) {
         coralInstancesRef.current.instanceColor.needsUpdate = true;
       }
     }

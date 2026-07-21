@@ -21,12 +21,15 @@ import { CrashedPlane } from './CrashedPlane';
 import { AmbientLife } from './AmbientLife';
 import { RegionAmbience } from './RegionAmbience';
 import { HydrothermalVents } from './HydrothermalVents';
+import { PerformanceMonitor } from './PerformanceMonitor';
 
 export function OceanScene() {
   const visionMode = useAbyssStore(s => s.visionMode);
+  const quality = useAbyssStore(s => s.quality);
   
   return (
     <>
+      <PerformanceMonitor />
       <RegionAmbience />
       <directionalLight position={[0, 100, 0]} color="#ffffff" intensity={0.2} />
       
@@ -49,39 +52,39 @@ export function OceanScene() {
       <PollutionSystem />
       
       {visionMode === 'sonar' && (
-        <EffectComposer>
+        <EffectComposer multisampling={quality === 'high' ? 8 : 0}>
           <Scanline blendFunction={BlendFunction.OVERLAY} density={1.5} />
           <HueSaturation saturation={-1} />
-          <ColorDepth blendFunction={BlendFunction.NORMAL} bits={16} />
-          <Noise opacity={0.3} />
+          {quality !== 'low' ? <ColorDepth blendFunction={BlendFunction.NORMAL} bits={16} /> : <></>}
+          {quality === 'high' ? <Noise opacity={0.3} /> : <></>}
         </EffectComposer>
       )}
       
       {visionMode === 'thermal' && (
-        <EffectComposer>
+        <EffectComposer multisampling={quality === 'high' ? 8 : 0}>
           <HueSaturation hue={3} saturation={2} />
-          <Bloom luminanceThreshold={0.2} luminanceSmoothing={0.9} intensity={2.5} />
+          {quality !== 'low' ? <Bloom luminanceThreshold={0.2} luminanceSmoothing={0.9} intensity={2.5} resolutionScale={quality === 'high' ? 1 : 0.5} /> : <></>}
         </EffectComposer>
       )}
       
       {visionMode === 'nightvision' && (
-        <EffectComposer>
+        <EffectComposer multisampling={quality === 'high' ? 8 : 0}>
           <HueSaturation hue={1.8} saturation={1} />
-          <Noise opacity={0.6} />
+          {quality !== 'low' ? <Noise opacity={0.6} /> : <></>}
           <Scanline blendFunction={BlendFunction.OVERLAY} density={1} />
         </EffectComposer>
       )}
       
       {visionMode === 'ai' && (
-        <EffectComposer>
+        <EffectComposer multisampling={quality === 'high' ? 8 : 0}>
           <Outline edgeStrength={3} pulseSpeed={0} visibleEdgeColor={0x00E5FF} hiddenEdgeColor={0x00E5FF} />
-          <Bloom luminanceThreshold={0.5} intensity={1} />
+          {quality !== 'low' ? <Bloom luminanceThreshold={0.5} intensity={1} resolutionScale={quality === 'high' ? 1 : 0.5} /> : <></>}
         </EffectComposer>
       )}
       
-      {visionMode === 'normal' && (
-        <EffectComposer>
-          <Bloom luminanceThreshold={0.8} luminanceSmoothing={0.1} intensity={0.5} />
+      {visionMode === 'normal' && quality !== 'low' && (
+        <EffectComposer multisampling={quality === 'high' ? 8 : 0}>
+          <Bloom luminanceThreshold={0.8} luminanceSmoothing={0.1} intensity={0.5} resolutionScale={quality === 'high' ? 1 : 0.5} />
         </EffectComposer>
       )}
     </>

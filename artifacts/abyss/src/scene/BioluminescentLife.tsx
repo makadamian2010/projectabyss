@@ -1,4 +1,4 @@
-import { useRef, useMemo } from 'react';
+import { useRef, useMemo, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { getRegionAt } from './regions';
@@ -13,11 +13,13 @@ function seededRandom(seed: number): () => number {
 }
 
 const dummyFish = new THREE.Object3D();
+const dummyPlant = new THREE.Object3D();
 const forwardVec = new THREE.Vector3(0, 0, 1);
 const tempVel = new THREE.Vector3();
+const tempColor = new THREE.Color();
 
 export function BioluminescentLife() {
-  const plantRefs = useRef<THREE.Mesh[]>([]);
+  const plantRef = useRef<THREE.InstancedMesh>(null);
   const reefFishRef = useRef<THREE.InstancedMesh>(null);
   
   const bioData = useMemo(() => {
@@ -71,23 +73,80 @@ export function BioluminescentLife() {
     return { plants, reefFish };
   }, []);
   
+  // Pre-calculate bounding spheres for culling
+  useMemo(() => {
+    if (plantRef.current) plantRef.current.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -49, 0), 350);
+    if (reefFishRef.current) reefFishRef.current.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -45, 0), 350);
+  }, [bioData]);
+
+  // Initial population to prevent instances bunching at origin before camera reaches them
+  useEffect(() => {
+    if (plantRef.current) {
+      bioData.plants.forEach((plant, i) => {
+        dummyPlant.position.copy(plant.pos);
+        dummyPlant.scale.set(plant.scale * 0.4, plant.scale, plant.scale * 0.4);
+        dummyPlant.rotation.set(0, 0, 0);
+        dummyPlant.updateMatrix();
+        plantRef.current!.setMatrixAt(i, dummyPlant.matrix);
+        plantRef.current!.setColorAt(i, plant.color);
+      });
+      plantRef.current.instanceMatrix.needsUpdate = true;
+      if (plantRef.current.instanceColor) plantRef.current.instanceColor.needsUpdate = true;
+    }
+    
+    if (reefFishRef.current) {
+      bioData.reefFish.forEach((fish, i) => {
+        dummyFish.position.copy(fish.pos);
+        tempVel.set(fish.vel.x, 0, fish.vel.z).normalize();
+        dummyFish.quaternion.setFromUnitVectors(forwardVec, tempVel);
+        dummyFish.scale.setScalar(0.4);
+        dummyFish.updateMatrix();
+        reefFishRef.current!.setMatrixAt(i, dummyFish.matrix);
+        reefFishRef.current!.setColorAt(i, fish.color);
+      });
+      reefFishRef.current.instanceMatrix.needsUpdate = true;
+      if (reefFishRef.current.instanceColor) reefFishRef.current.instanceColor.needsUpdate = true;
+    }
+  }, [bioData]);
+
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
+    const cameraPos = state.camera.position;
     
     // Animate bioluminescent plants pulsing
-    plantRefs.current.forEach((plant, i) => {
-      if (plant) {
-        const data = bioData.plants[i];
-        const pulse = 0.6 + Math.sin(t * 1.5 + data.phase) * 0.4;
-        (plant.material as THREE.MeshStandardMaterial).emissiveIntensity = pulse;
-        plant.rotation.x = Math.sin(t * 0.5 + data.phase) * 0.1;
-        plant.rotation.z = Math.cos(t * 0.4 + data.phase) * 0.08;
-      }
-    });
+    if (plantRef.current) {
+      let updated = false;
+      let colorUpdated = false;
+      bioData.plants.forEach((plant, i) => {
+        if (cameraPos.distanceToSquared(plant.pos) > 25000) return;
+        updated = true;
+        
+        dummyPlant.position.copy(plant.pos);
+        dummyPlant.scale.set(plant.scale * 0.4, plant.scale, plant.scale * 0.4);
+        dummyPlant.rotation.set(
+          Math.sin(t * 0.5 + plant.phase) * 0.1,
+          0,
+          Math.cos(t * 0.4 + plant.phase) * 0.08
+        );
+        dummyPlant.updateMatrix();
+        plantRef.current!.setMatrixAt(i, dummyPlant.matrix);
+        
+        const pulse = 0.6 + Math.sin(t * 1.5 + plant.phase) * 0.4;
+        tempColor.copy(plant.color).multiplyScalar(pulse);
+        plantRef.current!.setColorAt(i, tempColor);
+        colorUpdated = true;
+      });
+      if (updated) plantRef.current.instanceMatrix.needsUpdate = true;
+      if (colorUpdated && plantRef.current.instanceColor) plantRef.current.instanceColor.needsUpdate = true;
+    }
     
     // Animate reef fish
     if (reefFishRef.current) {
+      let updated = false;
       bioData.reefFish.forEach((fish, i) => {
+        if (cameraPos.distanceToSquared(fish.pos) > 25000) return;
+        updated = true;
+        
         // Simple bobbing and drifting
         fish.pos.x += fish.vel.x;
         fish.pos.y += Math.sin(t * 2 + i) * 0.005;
@@ -105,9 +164,9 @@ export function BioluminescentLife() {
         reefFishRef.current!.setMatrixAt(i, dummyFish.matrix);
         reefFishRef.current!.setColorAt(i, fish.color);
       });
-      reefFishRef.current.instanceMatrix.needsUpdate = true;
-      if (reefFishRef.current.instanceColor) {
-        reefFishRef.current.instanceColor.needsUpdate = true;
+      if (updated) {
+        reefFishRef.current.instanceMatrix.needsUpdate = true;
+        if (reefFishRef.current.instanceColor) reefFishRef.current.instanceColor.needsUpdate = true;
       }
     }
   });
@@ -115,23 +174,12 @@ export function BioluminescentLife() {
   return (
     <group>
       {/* Bioluminescent plants */}
-      {bioData.plants.map((plant, i) => (
-        <mesh
-          key={`bio-plant-${i}`}
-          ref={el => { if (el) plantRefs.current[i] = el; }}
-          position={plant.pos.toArray()}
-          scale={[plant.scale * 0.4, plant.scale, plant.scale * 0.4]}
-        >
+      {bioData.plants.length > 0 && (
+        <instancedMesh ref={plantRef} args={[undefined, undefined, bioData.plants.length]}>
           <coneGeometry args={[1, 2, 8]} />
-          <meshStandardMaterial
-            color={plant.color}
-            emissive={plant.color}
-            emissiveIntensity={0.8}
-            transparent
-            opacity={0.85}
-          />
-        </mesh>
-      ))}
+          <meshBasicMaterial vertexColors transparent opacity={0.85} />
+        </instancedMesh>
+      )}
       
       {/* Small reef fish */}
       {bioData.reefFish.length > 0 && (
