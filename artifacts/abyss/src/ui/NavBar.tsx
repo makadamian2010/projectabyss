@@ -9,11 +9,20 @@ export function NavBar() {
   const setTourProgress = useAbyssStore(s => s.setTourProgress);
   const setCurrentTourStop = useAbyssStore(s => s.setCurrentTourStop);
   
+  const freeRoamActive = useAbyssStore(s => s.freeRoamActive);
+
   const handleSkipToExplore = () => {
     setTourActive(false);
     setFreeRoamActive(true);
     setTourProgress(1);
     setCurrentTourStop(7);
+  };
+
+  const handleReturnToTour = () => {
+    setFreeRoamActive(false);
+    setTourProgress(0);
+    setCurrentTourStop(0);
+    setTourActive(true);
   };
   
   return (
@@ -32,12 +41,21 @@ export function NavBar() {
         
         {/* Nav Links */}
         <div className="flex gap-3 pointer-events-auto">
-          {tourActive && (
+          {tourActive && !freeRoamActive && (
             <button
               onClick={handleSkipToExplore}
               className="holo-button px-4 py-2 text-xs font-bold tracking-wider"
             >
               SKIP TO EXPLORE
+            </button>
+          )}
+
+          {(freeRoamActive || !tourActive) && (
+            <button
+              onClick={handleReturnToTour}
+              className="holo-button px-4 py-2 text-xs font-bold tracking-wider"
+            >
+              GUIDED TOUR
             </button>
           )}
           

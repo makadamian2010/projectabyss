@@ -40,7 +40,7 @@ export function HUD() {
   const hideDuringTour = tourActive;
   
   return (
-    <div className="absolute inset-0 pointer-events-none z-10 flex flex-col justify-between p-6">
+    <div className="absolute inset-0 pointer-events-none z-10 flex flex-col justify-between px-6 pb-6 pt-24">
       
       {/* Top Left: Mission Status */}
       <div className={`flex justify-between items-start transition-opacity duration-500 ${hideDuringTour ? 'opacity-0' : 'opacity-100'}`}>

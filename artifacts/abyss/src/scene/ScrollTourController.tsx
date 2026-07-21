@@ -24,7 +24,12 @@ export function ScrollTourController() {
   useEffect(() => {
     if (!tourActive || freeRoamActive) return;
 
-    const { setTourProgress, setCurrentTourStop, setFreeRoamActive } = useAbyssStore.getState();
+    const { setTourProgress, setCurrentTourStop, setFreeRoamActive, tourProgress } = useAbyssStore.getState();
+
+    // Initialize from the store so returning to the tour restarts cleanly
+    // instead of resuming from a stale internal position.
+    target.current = tourProgress * VIRTUAL_MAX;
+    current.current = tourProgress * VIRTUAL_MAX;
 
     const clamp = (v: number) => Math.max(0, Math.min(VIRTUAL_MAX, v));
 

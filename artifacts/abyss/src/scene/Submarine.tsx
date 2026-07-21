@@ -34,10 +34,11 @@ export function Submarine() {
       // Turn
       heading.current += movement.turn * delta * 1.2;
       
-      // Forward/backward along heading
+      // Forward/backward along heading. The submarine model's nose points +X,
+      // and rotation.y = heading rotates +X to (cos h, 0, -sin h).
       const speed = movement.forward * 8 * delta;
-      velocity.current.x += Math.sin(heading.current) * speed;
-      velocity.current.z += Math.cos(heading.current) * speed;
+      velocity.current.x += Math.cos(heading.current) * speed;
+      velocity.current.z += -Math.sin(heading.current) * speed;
       
       // Depth
       velocity.current.y += movement.depth * 6 * delta;
