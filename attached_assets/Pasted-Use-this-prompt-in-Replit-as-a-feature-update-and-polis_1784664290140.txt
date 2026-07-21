@@ -1,0 +1,362 @@
+Use this prompt in Replit as a **feature update and polish request**.
+
+---
+
+# **PROJECT ABYSS — FEATURE UPDATE & POLISH PASS**
+
+Perform the following improvements while keeping the current architecture, visual style, and performance optimized.
+
+## 1. Add World Boundaries
+
+The submarine currently has unlimited movement and can travel infinitely into empty space.
+
+Create invisible world boundaries around the playable area.
+
+Requirements:
+
+* Prevent the submarine from leaving the designed world.
+* Do NOT use obvious walls.
+* Use natural boundaries instead.
+* Surround the world with:
+
+  * Massive underwater cliffs
+  * Deep ocean trenches
+  * Large rock formations
+  * Dense kelp forests
+  * Thick underwater fog in the distance
+* If the player reaches the edge, smoothly stop movement or gently redirect them.
+* The world should still feel massive without feeling infinite.
+
+---
+
+# 2. Improve the Ocean Floor
+
+The ocean floor currently feels too empty.
+
+Populate it with realistic underwater scenery.
+
+Add:
+
+* Large coral reefs
+* Small coral clusters
+* Sea grass
+* Kelp forests
+* Rocks
+* Boulders
+* Sand ripples
+* Shells
+* Starfish
+* Sea urchins
+* Anemones
+* Crabs
+* Small fish hiding in coral
+* Underwater plants
+* Hydrothermal vents
+* Colorful reef sections
+* Deep ocean rocks
+* Glowing bioluminescent plants
+
+Distribute everything naturally.
+
+Avoid repeating the same models.
+
+---
+
+# 3. Mobile Responsiveness
+
+Optimize the entire experience for mobile devices.
+
+Requirements:
+
+* Responsive UI
+* Touch-friendly buttons
+* Touch camera controls
+* Pinch-to-zoom
+* Touch drag orbit
+* Responsive information panels
+* Responsive HUD
+* Responsive pollution statistics
+* Responsive cockpit UI
+* Maintain smooth FPS on mobile
+* Adaptive graphics settings for lower-end devices
+
+Nothing should overflow the screen.
+
+---
+
+# 4. Pollution Collection Interaction
+
+Currently pollution can only be viewed.
+
+Add interaction.
+
+Requirements:
+
+The user should be able to:
+
+* Press **E** when close to pollution.
+* OR click directly on pollution.
+
+When activated:
+
+The submarine automatically collects the selected trash.
+
+Animate:
+
+* Robotic arm extending
+* Collection animation
+* Trash disappearing
+* Small particle effects
+* Storage compartment opening
+
+After collection:
+
+Update the HUD in the top-right corner.
+
+Increase:
+
+* Trash Collected
+* Ocean Health
+* Mission Progress
+* Plastic Removed
+
+Decrease:
+
+* Pollution Remaining
+
+Play a satisfying sound effect.
+
+Display a small notification:
+
+"Plastic Bottle Collected"
+
+or
+
+"Ghost Net Removed"
+
+Everything should update in real time.
+
+---
+
+# 5. About Page
+
+Change the About section.
+
+Replace:
+
+Mohammad Ali Khan
+
+with
+
+**Shabbur Khan**
+
+Update every occurrence.
+
+Do not leave the old name anywhere.
+
+---
+
+# 6. Dynamic Ocean Regions
+
+Currently the world feels repetitive.
+
+Create multiple underwater regions.
+
+As the submarine travels, new regions should load seamlessly.
+
+Examples:
+
+Coral Reef
+
+Open Ocean
+
+Deep Trench
+
+Kelp Forest
+
+Ship Graveyard
+
+Volcanic Area
+
+Crystal Caverns
+
+Bioluminescent Zone
+
+Each region should contain:
+
+Different lighting
+
+Different terrain
+
+Different decorations
+
+Different marine life
+
+Different pollution
+
+Different ambience
+
+The transition should be seamless.
+
+No loading screen.
+
+---
+
+# 7. Dynamic Pollution
+
+Each new region should generate different pollution.
+
+Examples:
+
+Plastic bottles
+
+Fishing nets
+
+Plastic bags
+
+Glass bottles
+
+Metal debris
+
+Oil barrels
+
+Rubber tires
+
+Microplastic clusters
+
+Broken crates
+
+Lost containers
+
+AI should detect only nearby pollution.
+
+Whenever the user presses Scan:
+
+The AI scans the current region.
+
+Only pollution in that area becomes highlighted.
+
+Moving to another region should produce completely new scan results.
+
+---
+
+# 8. More Marine Life
+
+Currently there are mostly small fish.
+
+Increase marine biodiversity dramatically.
+
+Add:
+
+Great White Sharks
+
+Hammerhead Sharks
+
+Tiger Sharks
+
+Whale Sharks
+
+Blue Whales
+
+Humpback Whales
+
+Orcas
+
+Pods of Dolphins
+
+Sea Turtles
+
+Sea Lions
+
+Seals
+
+Manta Rays
+
+Stingrays
+
+Octopus
+
+Giant Squid
+
+Large schools of fish
+
+Small reef fish
+
+Everything should have natural AI movement.
+
+No repetitive paths.
+
+Animals should appear in different regions.
+
+Some species should only appear in specific environments.
+
+---
+
+# 9. Abandoned Ship
+
+Add a large abandoned shipwreck.
+
+Requirements:
+
+* Realistic size
+* Broken hull
+* Rust
+* Coral growth
+* Seaweed
+* Fish living inside
+* Dark interior
+* Treasure-like exploration feel
+
+It should become a major landmark.
+
+The submarine should be able to explore around it.
+
+---
+
+# 10. Crashed Airplane
+
+Add a large crashed airplane underwater.
+
+Requirements:
+
+* Broken fuselage
+* Wings partially buried
+* Coral covering the aircraft
+* Schools of fish swimming through windows
+* Marine life living inside
+* Realistic aging
+* Sand accumulation
+
+Make it another exploration landmark.
+
+---
+
+# 11. Environmental Storytelling
+
+Each region should feel like its own ecosystem.
+
+Examples:
+
+A whale slowly passing above the shipwreck.
+
+Sharks circling the crashed airplane.
+
+Sea turtles resting near coral.
+
+Dolphins swimming beside the submarine.
+
+Schools of fish scattering when the submarine approaches.
+
+Octopus hiding in wreckage.
+
+Bioluminescent creatures deep inside caves.
+
+Nothing should feel scripted.
+
+Everything should feel alive.
+
+---
+
+# 12. Final Goal
+
+The underwater world should feel much larger, richer, and more alive. Players should never reach an empty edge of the map, every new area should introduce fresh scenery, wildlife, and pollution to discover, and collecting debris should feel rewarding through smooth animations and real-time mission updates. The addition of major landmarks like a shipwreck and crashed airplane should encourage exploration, while mobile responsiveness and polished interactions ensure the experience remains immersive and enjoyable on every device. The final result should resemble a living underwater ecosystem rather than a simple 3D scene, reinforcing the feeling of exploring a vast, believable ocean.

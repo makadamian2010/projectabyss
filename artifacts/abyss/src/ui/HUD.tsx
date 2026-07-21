@@ -1,15 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useAbyssStore } from '../store/useAbyssStore';
 import { AnimalCard } from './AnimalCard';
 import { ROOMS, getRoom } from '../scene/interiorRooms';
+import { OCEAN_REGIONS } from '../scene/regions';
 
 export function HUD() {
-  const { visionMode, setVisionMode, cleanupActive, setCleanupActive, cleanupStats, cameraPreset, setCameraPreset, selectedAnimal, currentRoom, setCurrentRoom, tickCleanupStats, tourActive } = useAbyssStore();
+  const { visionMode, setVisionMode, cleanupActive, setCleanupActive, cleanupStats, cameraPreset, setCameraPreset, selectedAnimal, currentRoom, setCurrentRoom, tickCleanupStats, tourActive, currentRegion } = useAbyssStore();
   
   const [depth, setDepth] = useState(847.0);
   const [pressure, setPressure] = useState(84.7);
   const [temp, setTemp] = useState(2.3);
   const [statsUpdating, setStatsUpdating] = useState(false);
+  const [showRegionName, setShowRegionName] = useState(false);
+  const regionTimeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -32,6 +35,27 @@ export function HUD() {
     
     return () => clearInterval(interval);
   }, [cleanupActive, tickCleanupStats]);
+  
+  // Show region name when it changes
+  useEffect(() => {
+    if (currentRegion && !tourActive) {
+      setShowRegionName(true);
+      
+      if (regionTimeoutRef.current) {
+        window.clearTimeout(regionTimeoutRef.current);
+      }
+      
+      regionTimeoutRef.current = window.setTimeout(() => {
+        setShowRegionName(false);
+      }, 3000);
+    }
+    
+    return () => {
+      if (regionTimeoutRef.current) {
+        window.clearTimeout(regionTimeoutRef.current);
+      }
+    };
+  }, [currentRegion, tourActive]);
 
   const presets = ['Front', 'Rear', 'Top', 'Cockpit', 'Observation Dome', 'Thrusters', 'Drone Bay', 'Wide'];
   const visionModes = ['normal', 'sonar', 'thermal', 'nightvision', 'ai', 'wildlife'] as const;
@@ -39,8 +63,22 @@ export function HUD() {
   // Hide most HUD during tour
   const hideDuringTour = tourActive;
   
+  const regionData = currentRegion ? OCEAN_REGIONS.find(r => r.id === currentRegion) : null;
+  
   return (
     <div className="absolute inset-0 pointer-events-none z-10 flex flex-col justify-between px-6 pb-6 pt-24">
+      
+      {/* Region Name Display - Center Top */}
+      {showRegionName && regionData && !tourActive && (
+        <div className="absolute top-32 left-1/2 -translate-x-1/2 pointer-events-none">
+          <div className="holo-panel p-4 text-center animate-fade-in">
+            <div className="text-sm opacity-60 tracking-widest mb-1">ENTERING REGION</div>
+            <div className="text-2xl font-bold tracking-wider holo-text" style={{ fontFamily: 'var(--font-display)' }}>
+              {regionData.name.toUpperCase()}
+            </div>
+          </div>
+        </div>
+      )}
       
       {/* Top Left: Mission Status */}
       <div className={`flex justify-between items-start transition-opacity duration-500 ${hideDuringTour ? 'opacity-0' : 'opacity-100'}`}>
@@ -80,6 +118,10 @@ export function HUD() {
               <div className="flex justify-between">
                 <span>DEBRIS COLLECTED:</span>
                 <span className={statsUpdating ? 'stats-updating' : ''}>{cleanupStats.debrisCollected}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>POLLUTION REMAINING:</span>
+                <span className={statsUpdating ? 'stats-updating' : ''}>{cleanupStats.pollutionRemaining || 0}</span>
               </div>
               <div className="flex justify-between">
                 <span>ANIMALS PROTECTED:</span>

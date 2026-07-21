@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 
 export function OceanFloor() {
-  const planeSize = 400;
+  const planeSize = 800; // Match world boundaries (radius 380 * 2 + buffer)
   const segments = 128;
 
   // Generate noisy terrain

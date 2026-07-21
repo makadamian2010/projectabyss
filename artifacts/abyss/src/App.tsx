@@ -6,6 +6,7 @@ import { NavBar } from './ui/NavBar';
 import { AboutPage } from './ui/AboutPage';
 import { TourInfoPanel } from './ui/TourInfoPanel';
 import { WASDHint } from './ui/WASDHint';
+import { ToastNotifications } from './ui/ToastNotifications';
 import { ScrollTourController } from './scene/ScrollTourController';
 import { Loader } from '@react-three/drei';
 import { useAbyssStore } from './store/useAbyssStore';
@@ -101,6 +102,7 @@ export default function App() {
           <HUD />
           <TourInfoPanel />
           <WASDHint />
+          <ToastNotifications />
           <AboutPage />
         </>
       )}

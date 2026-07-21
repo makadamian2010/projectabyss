@@ -43,8 +43,9 @@ export function WASDHint() {
             <div className="text-[#00E5FF] font-bold mb-2 tracking-wider">DEPTH</div>
             <div className="space-y-1">
               <div><span className="inline-block w-8 text-center bg-[#00E5FF]/20 border border-[#00E5FF]/40 rounded px-1 mr-2">Q</span> Ascend</div>
-              <div><span className="inline-block w-8 text-center bg-[#00E5FF]/20 border border-[#00E5FF]/40 rounded px-1 mr-2">E</span> Descend</div>
+              <div><span className="inline-block w-8 text-center bg-[#00E5FF]/20 border border-[#00E5FF]/40 rounded px-1 mr-2">C</span> Descend</div>
               <div className="text-[10px] opacity-60 mt-2">Or use SPACE / SHIFT</div>
+              <div className="text-[10px] opacity-60 mt-1"><span className="text-[#00E5FF]">E</span> collects nearby pollution</div>
             </div>
           </div>
         </div>

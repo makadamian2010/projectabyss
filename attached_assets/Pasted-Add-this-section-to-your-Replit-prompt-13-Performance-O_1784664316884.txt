@@ -1,0 +1,82 @@
+Add this section to your Replit prompt:
+
+---
+
+# **13. Performance Optimization & UI Bug Fixes**
+
+The experience is currently a little laggy and some UI elements are inconsistent. Perform a complete optimization pass while preserving the high-quality visuals.
+
+## Performance Improvements
+
+The experience should feel smooth on both desktop and mobile.
+
+Optimize rendering by:
+
+* Reducing unnecessary draw calls.
+* Implementing proper LOD (Level of Detail) for distant objects.
+* Using GPU instancing for repeated objects such as fish, coral, rocks, bubbles, and sea plants.
+* Enabling frustum culling so objects outside the camera are not rendered.
+* Optimizing shaders and particle systems.
+* Compressing textures while maintaining visual quality.
+* Lazy loading distant regions and assets.
+* Reducing unnecessary React re-renders.
+* Optimizing physics and animation updates.
+* Dynamically adjusting graphics quality based on device performance.
+
+The goal is to maintain a consistently smooth frame rate without sacrificing the immersive cinematic experience.
+
+---
+
+# **Fix UI State Bug**
+
+There is currently a UI bug.
+
+When I click **"Skip to Explore"**, all exploration controls appear correctly, including:
+
+* Optics Mode
+* Cleanup Mode
+* Sonar
+* Navigation
+* Camera Controls
+* Other interaction buttons
+
+However, when I reach exploration using the normal scroll/cinematic sequence, these controls do **not** appear.
+
+### Fix this completely.
+
+The exploration interface should initialize exactly the same way regardless of how the user enters exploration.
+
+Whether the user:
+
+* Scrolls naturally through the cinematic introduction,
+* Clicks **Skip to Explore**,
+* Loads a saved position,
+* Or enters another exploration state,
+
+the exact same UI should appear automatically.
+
+There should only be **one shared exploration state**, not separate UI logic for different entry methods.
+
+All buttons, overlays, HUD elements, interaction prompts, pollution scanning tools, and submarine controls should always initialize correctly.
+
+---
+
+# **State Management**
+
+Audit all exploration state logic.
+
+Ensure that:
+
+* No duplicate exploration states exist.
+* No UI initialization is skipped.
+* Camera transitions do not prevent HUD initialization.
+* Buttons never disappear unexpectedly.
+* All interaction panels remain synchronized with the current game state.
+
+The experience should feel polished and bug-free, regardless of how the player reaches exploration mode.
+
+---
+
+# **Final Goal**
+
+The project should feel like a professionally built interactive experience. Navigation should always be smooth, the frame rate should remain stable, and every interface element should behave consistently. Whether the user watches the full cinematic introduction or skips directly into exploration, they should receive the exact same complete feature set with no missing controls or broken interactions. The result should feel polished enough for a first-place hackathon submission.

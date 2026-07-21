@@ -11,6 +11,14 @@ const ANIMAL_DATA = {
   squid: { name: 'GIANT SQUID', scientific: 'Architeuthis dux', desc: 'Deep-ocean dwelling squid, rarely seen alive. Has enormous eyes to see in the dark.', size: '12 - 13 m', diet: 'Deep sea fish', status: 'Least Concern' }
 };
 
+const dummyFish = new THREE.Object3D();
+const tempCenterVec = new THREE.Vector3(0, 5, 0);
+const tempCenterForce = new THREE.Vector3();
+const tempFleeForce = new THREE.Vector3();
+const forwardVec = new THREE.Vector3(0, 0, 1);
+const tempVel = new THREE.Vector3();
+const fallbackSubPos = new THREE.Vector3();
+
 export function MarineLife() {
   const submarineRef = useAbyssStore(s => s.submarineRef);
   const visionMode = useAbyssStore(s => s.visionMode);
@@ -104,29 +112,29 @@ export function MarineLife() {
 
   useFrame((state) => {
     if (!fishRef.current) return;
-    const dummy = new THREE.Object3D();
-    const subPos = submarineRef?.current?.position || new THREE.Vector3();
+    const subPos = submarineRef?.current?.position || fallbackSubPos;
 
     boidsData.forEach((boid, i) => {
       // Very simple flocking/orbiting center
-      const centerForce = new THREE.Vector3(0, 5, 0).sub(boid.pos).normalize().multiplyScalar(0.01);
+      tempCenterForce.copy(tempCenterVec).sub(boid.pos).normalize().multiplyScalar(0.01);
       
       // Flee submarine
       const distToSub = boid.pos.distanceTo(subPos);
-      const fleeForce = new THREE.Vector3();
+      tempFleeForce.set(0, 0, 0);
       if (distToSub < 15) {
-        fleeForce.copy(boid.pos).sub(subPos).normalize().multiplyScalar(0.05 * (15 - distToSub));
+        tempFleeForce.copy(boid.pos).sub(subPos).normalize().multiplyScalar(0.05 * (15 - distToSub));
       }
 
-      boid.vel.add(centerForce).add(fleeForce);
+      boid.vel.add(tempCenterForce).add(tempFleeForce);
       boid.vel.clampLength(0.05, 0.2); // Min/max speed
       boid.pos.add(boid.vel);
 
-      dummy.position.copy(boid.pos);
+      dummyFish.position.copy(boid.pos);
       // Point in direction of velocity
-      dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), boid.vel.clone().normalize());
-      dummy.updateMatrix();
-      fishRef.current!.setMatrixAt(i, dummy.matrix);
+      tempVel.copy(boid.vel).normalize();
+      dummyFish.quaternion.setFromUnitVectors(forwardVec, tempVel);
+      dummyFish.updateMatrix();
+      fishRef.current!.setMatrixAt(i, dummyFish.matrix);
     });
     fishRef.current.instanceMatrix.needsUpdate = true;
   });

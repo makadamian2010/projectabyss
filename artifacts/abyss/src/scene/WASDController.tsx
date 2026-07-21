@@ -12,7 +12,7 @@ export function WASDController() {
     
     const handleKeyDown = (e: KeyboardEvent) => {
       const key = e.key.toLowerCase();
-      if (['w', 'a', 's', 'd', 'q', 'e', ' ', 'shift'].includes(key)) {
+      if (['w', 'a', 's', 'd', 'q', 'c', ' ', 'shift'].includes(key)) {
         e.preventDefault();
         keysPressed.current.add(key);
         updateMovement();
@@ -41,7 +41,8 @@ export function WASDController() {
       // Depth (Q up, E down, Space up, Shift down)
       let depth = 0;
       if (keys.has('q') || keys.has(' ')) depth += 1;
-      if (keys.has('e') || keys.has('shift')) depth -= 1;
+      // 'E' is reserved for pollution collection; use C or Shift to dive
+      if (keys.has('c') || keys.has('shift')) depth -= 1;
       
       setSubmarineMovement({ forward, turn, depth });
     };

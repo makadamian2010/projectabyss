@@ -1,6 +1,12 @@
 import { create } from 'zustand';
 import * as THREE from 'three';
 
+interface Toast {
+  id: number;
+  message: string;
+  timestamp: number;
+}
+
 interface AbyssState {
   visionMode: 'normal' | 'sonar' | 'thermal' | 'nightvision' | 'ai' | 'wildlife';
   cleanupActive: boolean;
@@ -10,6 +16,7 @@ interface AbyssState {
     animalsProtected: number;
     coralRestored: number;
     debrisCollected: number;
+    pollutionRemaining?: number;
   };
   selectedAnimal: any | null;
   cameraPreset: string;
@@ -29,8 +36,16 @@ interface AbyssState {
     depth: number; // -1 to 1
   };
   
+  // Region tracking
+  currentRegion: string | null;
+  
   // About page
   showAbout: boolean;
+  
+  // Toast notifications
+  toasts: Toast[];
+  addToast: (message: string) => void;
+  removeToast: (id: number) => void;
   
   setVisionMode: (mode: AbyssState['visionMode']) => void;
   setCleanupActive: (v: boolean) => void;
@@ -47,6 +62,8 @@ interface AbyssState {
   setFreeRoamActive: (active: boolean) => void;
   setSubmarineMovement: (movement: Partial<AbyssState['submarineMovement']>) => void;
   
+  setCurrentRegion: (region: string | null) => void;
+  
   setShowAbout: (show: boolean) => void;
   
   // Auto-update cleanup stats while active
@@ -56,7 +73,7 @@ interface AbyssState {
 export const useAbyssStore = create<AbyssState>((set, get) => ({
   visionMode: 'normal',
   cleanupActive: false,
-  cleanupStats: { oceanHealth: 72, plasticRemoved: 0, animalsProtected: 0, coralRestored: 0, debrisCollected: 0 },
+  cleanupStats: { oceanHealth: 72, plasticRemoved: 0, animalsProtected: 0, coralRestored: 0, debrisCollected: 0, pollutionRemaining: 0 },
   selectedAnimal: null,
   cameraPreset: 'Wide',
   submarineRef: null,
@@ -73,7 +90,27 @@ export const useAbyssStore = create<AbyssState>((set, get) => ({
     depth: 0,
   },
   
+  currentRegion: null,
+  
   showAbout: false,
+  
+  toasts: [],
+  
+  addToast: (message: string) => {
+    const id = Date.now();
+    set((state) => ({
+      toasts: [...state.toasts, { id, message, timestamp: id }]
+    }));
+    setTimeout(() => {
+      get().removeToast(id);
+    }, 3000);
+  },
+  
+  removeToast: (id: number) => {
+    set((state) => ({
+      toasts: state.toasts.filter(t => t.id !== id)
+    }));
+  },
   
   setVisionMode: (mode) => set({ visionMode: mode }),
   setCleanupActive: (v) => set({ cleanupActive: v }),
@@ -94,22 +131,24 @@ export const useAbyssStore = create<AbyssState>((set, get) => ({
     submarineMovement: { ...state.submarineMovement, ...movement }
   })),
   
+  setCurrentRegion: (region) => set({ currentRegion: region }),
+  
   setShowAbout: (show) => set({ showAbout: show }),
   
   tickCleanupStats: () => {
     const state = get();
     if (!state.cleanupActive) return;
     
-    // Small random increments to make it feel alive
-    const healthIncrease = Math.random() * 0.3;
-    const plasticIncrease = Math.random() * 2 + 0.5;
+    // Small ambient increments to make the panel feel alive.
+    // Plastic/debris/health from collections are owned by the PollutionSystem,
+    // so the tick only drifts secondary stats to avoid double counting.
+    const healthIncrease = Math.random() * 0.05;
     const animalIncrease = Math.random() < 0.2 ? 1 : 0; // 20% chance to increment
     
     set({
       cleanupStats: {
         ...state.cleanupStats,
         oceanHealth: Math.min(100, state.cleanupStats.oceanHealth + healthIncrease),
-        plasticRemoved: state.cleanupStats.plasticRemoved + plasticIncrease,
         animalsProtected: state.cleanupStats.animalsProtected + animalIncrease,
       }
     });

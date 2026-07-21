@@ -70,7 +70,7 @@ export function AboutPage() {
           <div className="pt-6 border-t border-[#00E5FF]/20">
             <h2 className="text-lg font-bold text-[#00E5FF] mb-3 tracking-wider">CREATED BY</h2>
             <div className="space-y-2">
-              <p className="text-base font-bold text-[#00E5FF]">Mohammad Ali Khan</p>
+              <p className="text-base font-bold text-[#00E5FF]">Shabbur Khan</p>
               <p>High School Student, Bay Area, California</p>
               <p className="text-xs opacity-60 mt-4">
                 Built for a 3D website hackathon with a single goal: create something judges remember days after they close the tab.

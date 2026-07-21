@@ -3,6 +3,10 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useAbyssStore } from '../store/useAbyssStore';
 import { SubmarineInterior } from './SubmarineInterior';
+import { SubmarineArm } from './SubmarineArm';
+
+const tempToCenter = new THREE.Vector3();
+const tempClampVec = new THREE.Vector3();
 
 export function Submarine() {
   const groupRef = useRef<THREE.Group>(null);
@@ -46,8 +50,51 @@ export function Submarine() {
       // Apply damping
       velocity.current.multiplyScalar(0.98);
       
+      // World boundary dampening
+      const WORLD_RADIUS = 380;
+      const distFromCenter = Math.sqrt(
+        groupRef.current.position.x * groupRef.current.position.x + 
+        groupRef.current.position.z * groupRef.current.position.z
+      );
+      
+      if (distFromCenter > WORLD_RADIUS - 50) {
+        // Approaching boundary - apply soft redirect force toward center
+        const distanceOverBoundary = distFromCenter - (WORLD_RADIUS - 50);
+        const dampFactor = Math.min(distanceOverBoundary / 50, 1); // 0 to 1
+        
+        // Direction from sub to world center
+        tempToCenter.set(
+          -groupRef.current.position.x,
+          0,
+          -groupRef.current.position.z
+        ).normalize();
+        
+        // Apply damping to velocity
+        velocity.current.multiplyScalar(1 - dampFactor * 0.15);
+        
+        // Add gentle force toward center
+        velocity.current.add(tempToCenter.multiplyScalar(dampFactor * 0.3 * delta));
+      }
+      
       // Update position
       groupRef.current.position.add(velocity.current);
+      
+      // Hard clamp as final safety (should rarely trigger with smooth dampening)
+      const finalDist = Math.sqrt(
+        groupRef.current.position.x * groupRef.current.position.x + 
+        groupRef.current.position.z * groupRef.current.position.z
+      );
+      if (finalDist > WORLD_RADIUS) {
+        tempClampVec.set(
+          groupRef.current.position.x,
+          0,
+          groupRef.current.position.z
+        ).normalize().multiplyScalar(WORLD_RADIUS);
+        
+        groupRef.current.position.x = tempClampVec.x;
+        groupRef.current.position.z = tempClampVec.z;
+        velocity.current.multiplyScalar(0.5); // Slow down
+      }
       
       // Clamp depth
       groupRef.current.position.y = Math.max(-50, Math.min(50, groupRef.current.position.y));
@@ -90,6 +137,10 @@ export function Submarine() {
     >
       {/* Interior rooms (visible once the camera clips inside the hull) */}
       <SubmarineInterior />
+      
+      {/* Robotic Arms and Hatch */}
+      <SubmarineArm />
+      
       {/* Main Hull */}
       <mesh rotation={[Math.PI / 2, 0, Math.PI / 2]}>
         <capsuleGeometry args={[2, 12, 16, 32]} />
@@ -157,29 +208,6 @@ export function Submarine() {
         <meshStandardMaterial color="#00ff00" emissive="#00ff00" emissiveIntensity={2} />
       </mesh>
 
-      {/* Robotic Arms (Bottom Front) */}
-      {[-1, 1].map((z, i) => (
-        <group key={`arm-${i}`} position={[4, -1.5, z * 1.5]} rotation={[0, z * -0.2, -0.3]}>
-          <mesh position={[1, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-            <cylinderGeometry args={[0.1, 0.1, 2, 8]} />
-            <meshStandardMaterial color="#555555" metalness={0.7} roughness={0.3} />
-          </mesh>
-          <mesh position={[2, 0, 0]}>
-            <sphereGeometry args={[0.15, 8, 8]} />
-            <meshStandardMaterial color="#333333" />
-          </mesh>
-          <mesh position={[2.5, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-            <cylinderGeometry args={[0.08, 0.08, 1, 8]} />
-            <meshStandardMaterial color="#555555" metalness={0.7} roughness={0.3} />
-          </mesh>
-        </group>
-      ))}
-      
-      {/* Drone Bay Door (Bottom) */}
-      <mesh position={[0, -1.9, 0]}>
-        <boxGeometry args={[4, 0.2, 2.5]} />
-        <meshStandardMaterial color="#111111" metalness={0.9} roughness={0.6} />
-      </mesh>
     </group>
   );
 }

@@ -7,25 +7,46 @@ import { Submarine } from './Submarine';
 import { OceanFloor } from './OceanFloor';
 import { WaterEffects } from './WaterEffects';
 import { MarineLife } from './MarineLife';
-import { CleanupMode } from './CleanupMode';
+import { PollutionSystem } from './PollutionSystem';
+import { ExpandedMarineLife } from './ExpandedMarineLife';
+import { FishSchools } from './FishSchools';
 import { CameraControls } from './CameraControls';
 import { WASDController } from './WASDController';
+import { WorldBoundaries } from './WorldBoundaries';
+import { OceanFloorDecoration } from './OceanFloorDecoration';
+import { SmallSeaLife } from './SmallSeaLife';
+import { BioluminescentLife } from './BioluminescentLife';
+import { Shipwreck } from './Shipwreck';
+import { CrashedPlane } from './CrashedPlane';
+import { AmbientLife } from './AmbientLife';
+import { RegionAmbience } from './RegionAmbience';
+import { HydrothermalVents } from './HydrothermalVents';
 
 export function OceanScene() {
   const visionMode = useAbyssStore(s => s.visionMode);
   
   return (
     <>
-      <ambientLight color="#0a2a3a" intensity={0.4} />
+      <RegionAmbience />
       <directionalLight position={[0, 100, 0]} color="#ffffff" intensity={0.2} />
       
       <CameraControls />
       <WASDController />
       <Submarine />
       <OceanFloor />
+      <WorldBoundaries />
+      <OceanFloorDecoration />
+      <SmallSeaLife />
+      <BioluminescentLife />
+      <Shipwreck />
+      <CrashedPlane />
+      <HydrothermalVents />
       <WaterEffects />
       <MarineLife />
-      <CleanupMode />
+      <ExpandedMarineLife />
+      <FishSchools />
+      <AmbientLife />
+      <PollutionSystem />
       
       {visionMode === 'sonar' && (
         <EffectComposer>
