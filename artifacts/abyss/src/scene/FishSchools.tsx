@@ -42,13 +42,22 @@ export function FishSchools() {
   const submarineRef = useAbyssStore(s => s.submarineRef);
   const quality = useAbyssStore(s => s.quality);
   
-  // Multiple schools in different regions
   const schools = useMemo(() => [
-    { boids: createSchool(0, -10, 0, 120, 40), color: '#c0c0c0', size: 0.3 }, // Coral reef
-    { boids: createSchool(-150, -5, 180, 80, 50), color: '#8ab8a0', size: 0.25 }, // Kelp forest
-    { boids: createSchool(-180, -15, -120, 60, 45), color: '#7a8090', size: 0.35 }, // Ship graveyard
-    { boids: createSchool(180, -12, 180, 50, 40), color: '#d0a080', size: 0.28 }, // Volcanic
-    { boids: createSchool(0, -25, -220, 100, 60), color: '#6080d0', size: 0.22 }, // Bioluminescent
+    { boids: createSchool(0, -10, 0, 80, 40), color: '#c0c0c0', size: 0.3 }, // Coral reef
+    { boids: createSchool(-150, -5, 180, 60, 50), color: '#8ab8a0', size: 0.25 }, // Kelp forest
+    { boids: createSchool(-180, -15, -120, 50, 45), color: '#7a8090', size: 0.35 }, // Ship graveyard
+    { boids: createSchool(180, -12, 180, 40, 40), color: '#d0a080', size: 0.28 }, // Volcanic
+    { boids: createSchool(0, -25, -220, 70, 60), color: '#6080d0', size: 0.22 }, // Bioluminescent
+    
+    // Spread across the map
+    { boids: createSchool(120, -10, -50, 40, 50), color: '#b0d0c0', size: 0.2 }, 
+    { boids: createSchool(-80, -15, 120, 45, 45), color: '#90a0b0', size: 0.25 }, 
+    { boids: createSchool(250, -20, 50, 35, 40), color: '#e0c0a0', size: 0.3 }, 
+    { boids: createSchool(-200, -8, -250, 50, 55), color: '#5070a0', size: 0.22 }, 
+    { boids: createSchool(100, -5, 250, 40, 45), color: '#80b090', size: 0.28 }, 
+    { boids: createSchool(-50, -12, -150, 45, 50), color: '#c0b0c0', size: 0.24 }, 
+    { boids: createSchool(220, -18, -200, 30, 35), color: '#605070', size: 0.32 }, 
+    { boids: createSchool(-280, -10, 50, 35, 40), color: '#a0d0a0', size: 0.26 }, 
   ], []);
   
   const instancedRefs = useRef<(THREE.InstancedMesh | null)[]>([]);

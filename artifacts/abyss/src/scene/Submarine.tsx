@@ -15,6 +15,7 @@ export function Submarine() {
   const currentRoom = useAbyssStore(s => s.currentRoom);
   const setCurrentRoom = useAbyssStore(s => s.setCurrentRoom);
   const freeRoamActive = useAbyssStore(s => s.freeRoamActive);
+  const freeCamActive = useAbyssStore(s => s.freeCamActive);
   const submarineMovement = useAbyssStore(s => s.submarineMovement);
   const lightsRef = useRef<THREE.Mesh[]>([]);
   
@@ -32,7 +33,7 @@ export function Submarine() {
     const t = state.clock.getElapsedTime();
     if (!groupRef.current) return;
     
-    if (freeRoamActive) {
+    if (freeRoamActive && !freeCamActive) {
       // WASD-driven movement
       const movement = submarineMovement;
       
@@ -114,11 +115,17 @@ export function Submarine() {
       if (groupRef.current.position.y <= minHeight + 0.1 && velocity.current.y < 0) {
         velocity.current.y = 0;
       }
-    } else {
-      // Gentle idle float animation
+    } else if (!freeRoamActive) {
+      // Gentle idle float animation at origin before free roam
       groupRef.current.position.y = Math.sin(t * 0.5) * 0.3 + 5;
       groupRef.current.rotation.z = Math.sin(t * 0.3) * 0.01;
       groupRef.current.rotation.x = Math.sin(t * 0.4) * 0.02;
+    } else if (freeCamActive) {
+      // Free roam is active but free cam is on, float gently in place
+      // Store a base Y if we haven't already, but to avoid allocations we just add a tiny sine delta
+      // Actually, since we only need a relative float, we can just apply a small rotation
+      groupRef.current.rotation.z = -submarineMovement.turn * 0.15 + Math.sin(t * 0.3) * 0.01;
+      groupRef.current.rotation.x = -submarineMovement.forward * 0.08 + Math.sin(t * 0.4) * 0.02;
     }
     
     // Blink nav lights

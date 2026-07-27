@@ -19,6 +19,7 @@ import { SmallSeaLife } from './SmallSeaLife';
 import { BioluminescentLife } from './BioluminescentLife';
 import { Shipwreck } from './Shipwreck';
 import { CrashedPlane } from './CrashedPlane';
+import { SunkenCity } from './SunkenCity';
 import { AmbientLife } from './AmbientLife';
 import { RegionAmbience } from './RegionAmbience';
 import { HydrothermalVents } from './HydrothermalVents';
@@ -47,6 +48,7 @@ export function OceanScene() {
       <BioluminescentLife />
       <Shipwreck />
       <CrashedPlane />
+      <SunkenCity />
       <HydrothermalVents />
       <WaterEffects />
       <MarineLife />

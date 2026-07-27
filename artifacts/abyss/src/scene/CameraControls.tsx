@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -6,6 +6,10 @@ import { useAbyssStore } from '../store/useAbyssStore';
 import { getRoom } from './interiorRooms';
 import { TOUR_STOPS } from './tourStops';
 import { useQuality } from '../hooks/useQuality';
+import { getTerrainHeight } from './terrain';
+
+const tempToCenter = new THREE.Vector3();
+const tempClampVec = new THREE.Vector3();
 
 export function CameraControls() {
   const { camera } = useThree();
@@ -17,6 +21,8 @@ export function CameraControls() {
   const currentTourStop = useAbyssStore(s => s.currentTourStop);
   const tourProgress = useAbyssStore(s => s.tourProgress);
   const freeRoamActive = useAbyssStore(s => s.freeRoamActive);
+  const freeCamActive = useAbyssStore(s => s.freeCamActive);
+  const submarineMovement = useAbyssStore(s => s.submarineMovement);
   const quality = useQuality();
 
   const presets: Record<string, { pos: [number, number, number], targetOffset: [number, number, number] }> = {
@@ -32,9 +38,108 @@ export function CameraControls() {
 
   const targetPos = new THREE.Vector3();
   const targetLook = new THREE.Vector3();
+  
+  // Free cam state
+  const heading = useRef(0);
+  const velocity = useRef(new THREE.Vector3(0, 0, 0));
+  const freeCamPos = useRef(new THREE.Vector3(0, 0, 0));
+  const freeCamInitialized = useRef(false);
+
+  // Initialize free cam position from current camera position when toggled on
+  useEffect(() => {
+    if (freeCamActive) {
+      freeCamPos.current.copy(camera.position);
+      freeCamInitialized.current = true;
+      // Extract heading from camera rotation
+      const euler = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
+      heading.current = euler.y;
+      velocity.current.set(0, 0, 0);
+    } else {
+      freeCamInitialized.current = false;
+    }
+  }, [freeCamActive, camera]);
 
   useFrame((state, delta) => {
     if (!submarineRef?.current || !controlsRef.current) return;
+
+    // Free Cam mode
+    if (freeRoamActive && freeCamActive && freeCamInitialized.current) {
+      const movement = submarineMovement;
+      
+      // Turn
+      heading.current -= movement.turn * delta * 1.5;
+      
+      // Forward/backward
+      const speed = movement.forward * 12 * delta;
+      
+      // Calculate forward direction based on heading
+      // In Three.js, -Z is forward. When heading is 0, we move along -Z.
+      const dirX = Math.sin(heading.current);
+      const dirZ = -Math.cos(heading.current);
+      
+      velocity.current.x += dirX * speed;
+      velocity.current.z += dirZ * speed;
+      
+      // Depth
+      velocity.current.y += movement.depth * 8 * delta;
+      
+      // Apply damping
+      velocity.current.multiplyScalar(0.95);
+      
+      // Update theoretical position
+      freeCamPos.current.add(velocity.current);
+      
+      // Clamp to world boundaries
+      const WORLD_RADIUS = 380;
+      const distFromCenter = Math.sqrt(
+        freeCamPos.current.x * freeCamPos.current.x + 
+        freeCamPos.current.z * freeCamPos.current.z
+      );
+      
+      if (distFromCenter > WORLD_RADIUS) {
+        tempClampVec.set(
+          freeCamPos.current.x,
+          0,
+          freeCamPos.current.z
+        ).normalize().multiplyScalar(WORLD_RADIUS);
+        
+        freeCamPos.current.x = tempClampVec.x;
+        freeCamPos.current.z = tempClampVec.z;
+        velocity.current.x *= 0.5;
+        velocity.current.z *= 0.5;
+      }
+      
+      // Clamp depth
+      const minHeight = getTerrainHeight(freeCamPos.current.x, freeCamPos.current.z) + 2;
+      
+      if (freeCamPos.current.y < minHeight) {
+        freeCamPos.current.y = minHeight;
+        if (velocity.current.y < 0) velocity.current.y = 0;
+      }
+      
+      if (freeCamPos.current.y > 50) {
+        freeCamPos.current.y = 50;
+        if (velocity.current.y > 0) velocity.current.y = 0;
+      }
+      
+      // Update camera
+      camera.position.copy(freeCamPos.current);
+      
+      // Look forward
+      targetLook.set(
+        freeCamPos.current.x + Math.sin(heading.current) * 10,
+        freeCamPos.current.y - movement.forward * 2, // Slight tilt when moving
+        freeCamPos.current.z - Math.cos(heading.current) * 10
+      );
+      
+      controlsRef.current.target.copy(targetLook);
+      controlsRef.current.update();
+      
+      // We manually update camera rotation to avoid gimbal lock issues with OrbitControls
+      // while preserving its target behavior
+      camera.lookAt(targetLook);
+      return;
+    }
 
     const subPos = submarineRef.current.position;
     
@@ -93,7 +198,7 @@ export function CameraControls() {
       minDistance={currentRoom ? 0.1 : 3}
       maxDistance={currentRoom ? 5 : 200}
       maxPolarAngle={Math.PI / 1.5}
-      enabled={!tourActive || freeRoamActive}
+      enabled={(!tourActive || freeRoamActive) && !freeCamActive}
       // Natural touch gestures: one-finger orbit, pinch to zoom,
       // two-finger drag to rotate/pan
       touches={{

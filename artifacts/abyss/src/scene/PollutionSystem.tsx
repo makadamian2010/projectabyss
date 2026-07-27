@@ -129,6 +129,7 @@ export function PollutionSystem() {
   const updateCleanupStats = useAbyssStore(s => s.updateCleanupStats);
   const submarineRef = useAbyssStore(s => s.submarineRef);
   const currentRegion = useAbyssStore(s => s.currentRegion);
+  const freeCamActive = useAbyssStore(s => s.freeCamActive);
   const addToast = useAbyssStore(s => s.addToast);
   
   const [allDebris, setAllDebris] = useState<PollutionItem[]>([]);
@@ -337,26 +338,33 @@ export function PollutionSystem() {
                   <div className="font-bold border-b border-[#FF9500]/50 mb-1 pb-1 w-full text-center">{debris.displayName}</div>
                   <div className="w-full text-left">RISK: <span className={debris.risk === 'HIGH' ? 'text-[#FF3B30]' : ''}>{debris.risk}</span></div>
                   <div className="w-full text-left">WT: {debris.weight.toFixed(1)}kg</div>
-                  <button 
-                    className="mt-2 bg-[#00E5FF]/20 border border-[#00E5FF] text-[#00E5FF] px-3 py-1 hover:bg-[#00E5FF]/40 transition-colors w-full cursor-pointer"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleCollect(debris.id, debris.pos);
-                    }}
-                  >
-                    COLLECT
-                  </button>
+                  {!freeCamActive ? (
+                    <button 
+                      className="mt-2 bg-[#00E5FF]/20 border border-[#00E5FF] text-[#00E5FF] px-3 py-1 hover:bg-[#00E5FF]/40 transition-colors w-full cursor-pointer"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleCollect(debris.id, debris.pos);
+                      }}
+                    >
+                      COLLECT
+                    </button>
+                  ) : (
+                    <div className="mt-2 text-[8px] text-[#00E5FF] text-center border border-[#00E5FF]/30 bg-[#00E5FF]/10 py-1 px-1">
+                      RETURN TO SUB TO COLLECT
+                    </div>
+                  )}
                 </div>
               </Html>
             )}
             
             <mesh
               onClick={(e) => {
+                if (freeCamActive) return;
                 e.stopPropagation();
                 handleCollect(debris.id, debris.pos);
               }}
               onPointerOver={(e) => {
-                if (isNear) {
+                if (isNear && !freeCamActive) {
                   e.stopPropagation();
                   document.body.style.cursor = "pointer";
                 }
@@ -373,7 +381,7 @@ export function PollutionSystem() {
       })}
       
       {/* E key listener */}
-      <KeyboardCollector onCollect={handleCollect} visibleDebris={visibleDebris} submarineRef={submarineRef} />
+      <KeyboardCollector onCollect={handleCollect} visibleDebris={visibleDebris} submarineRef={submarineRef} freeCamActive={freeCamActive} />
     </group>
   );
 }
@@ -522,9 +530,10 @@ function RoboticArm({ start, end, progress }: { start: THREE.Vector3; end: THREE
   );
 }
 
-function KeyboardCollector({ onCollect, visibleDebris, submarineRef }: { onCollect: (id: number, pos: THREE.Vector3) => void; visibleDebris: PollutionItem[]; submarineRef: any }) {
+function KeyboardCollector({ onCollect, visibleDebris, submarineRef, freeCamActive }: { onCollect: (id: number, pos: THREE.Vector3) => void; visibleDebris: PollutionItem[]; submarineRef: any; freeCamActive: boolean }) {
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
+      if (freeCamActive) return;
       if (e.key.toLowerCase() === 'e') {
         const subPos = submarineRef?.current?.position;
         if (!subPos) return;
@@ -550,7 +559,7 @@ function KeyboardCollector({ onCollect, visibleDebris, submarineRef }: { onColle
     
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
-  }, [onCollect, visibleDebris, submarineRef]);
+  }, [onCollect, visibleDebris, submarineRef, freeCamActive]);
   
   return null;
 }

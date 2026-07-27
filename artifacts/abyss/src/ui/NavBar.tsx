@@ -1,4 +1,5 @@
 import { useAbyssStore } from '../store/useAbyssStore';
+import { useQuality } from '../hooks/useQuality';
 
 export function NavBar() {
   const showAbout = useAbyssStore(s => s.showAbout);
@@ -10,16 +11,21 @@ export function NavBar() {
   const setCurrentTourStop = useAbyssStore(s => s.setCurrentTourStop);
   
   const freeRoamActive = useAbyssStore(s => s.freeRoamActive);
+  const freeCamActive = useAbyssStore(s => s.freeCamActive);
+  const setFreeCamActive = useAbyssStore(s => s.setFreeCamActive);
+  const quality = useQuality();
 
   const handleSkipToExplore = () => {
     setTourActive(false);
     setFreeRoamActive(true);
+    setFreeCamActive(false);
     setTourProgress(1);
     setCurrentTourStop(7);
   };
 
   const handleReturnToTour = () => {
     setFreeRoamActive(false);
+    setFreeCamActive(false);
     setTourProgress(0);
     setCurrentTourStop(0);
     setTourActive(true);
@@ -41,6 +47,15 @@ export function NavBar() {
         
         {/* Nav Links */}
         <div className="flex gap-3 pointer-events-auto">
+          {freeRoamActive && !quality.isTouch && (
+            <button
+              onClick={() => setFreeCamActive(!freeCamActive)}
+              className={`holo-button px-4 py-2 text-xs font-bold tracking-wider ${freeCamActive ? 'border-cyan-400 text-cyan-400 bg-cyan-900/40' : ''}`}
+            >
+              {freeCamActive ? 'RETURN TO SUB' : 'FREE CAM'}
+            </button>
+          )}
+
           {tourActive && !freeRoamActive && (
             <button
               onClick={handleSkipToExplore}

@@ -31,7 +31,7 @@ export const OCEAN_REGIONS: OceanRegion[] = [
   {
     id: 'kelp-forest',
     name: 'Kelp Forest',
-    center: [-150, 180],
+    center: [-250, 100],
     radius: 90,
     ambientColor: '#2a4a2a',
     ambientIntensity: 0.4,
@@ -40,6 +40,19 @@ export const OCEAN_REGIONS: OceanRegion[] = [
     decorationDensity: 1.2,
     terrainType: 'kelp',
     bioluminescence: 0.2,
+  },
+  {
+    id: 'sunken-city',
+    name: 'Sunken City',
+    center: [-120, 200],
+    radius: 70,
+    ambientColor: '#1a1f24',
+    ambientIntensity: 0.4,
+    fogColor: '#0c1218',
+    fogDensity: 0.012,
+    decorationDensity: 1.5,
+    terrainType: 'rock',
+    bioluminescence: 0.1,
   },
   {
     id: 'deep-trench',

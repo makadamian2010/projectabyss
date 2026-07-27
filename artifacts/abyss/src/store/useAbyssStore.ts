@@ -30,6 +30,7 @@ interface AbyssState {
   
   // Free-roam state
   freeRoamActive: boolean;
+  freeCamActive: boolean;
   submarineMovement: {
     forward: number; // -1 to 1
     turn: number; // -1 to 1
@@ -60,6 +61,7 @@ interface AbyssState {
   setCurrentTourStop: (stop: number) => void;
   
   setFreeRoamActive: (active: boolean) => void;
+  setFreeCamActive: (active: boolean) => void;
   setSubmarineMovement: (movement: Partial<AbyssState['submarineMovement']>) => void;
   
   setCurrentRegion: (region: string | null) => void;
@@ -88,6 +90,7 @@ export const useAbyssStore = create<AbyssState>((set, get) => ({
   currentTourStop: 0,
   
   freeRoamActive: false,
+  freeCamActive: false,
   submarineMovement: {
     forward: 0,
     turn: 0,
@@ -132,6 +135,9 @@ export const useAbyssStore = create<AbyssState>((set, get) => ({
   setCurrentTourStop: (stop) => set({ currentTourStop: stop }),
   
   setFreeRoamActive: (active) => set({ freeRoamActive: active }),
+  setFreeCamActive: (active: boolean) => {
+    set({ freeCamActive: active });
+  },
   setSubmarineMovement: (movement) => set((state) => ({
     submarineMovement: { ...state.submarineMovement, ...movement }
   })),

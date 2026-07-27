@@ -35,14 +35,23 @@ export function AmbientLife() {
   });
   
   const jellyfishPositions = useMemo(() => {
-    return Array.from({ length: 12 }).map(() => ({
+    return Array.from({ length: 30 }).map(() => ({
       pos: [
-        (Math.random() - 0.5) * 300,
-        -20 + Math.random() * 40,
-        (Math.random() - 0.5) * 300,
+        (Math.random() - 0.5) * 600,
+        -50 + Math.random() * 100,
+        (Math.random() - 0.5) * 600,
       ] as [number, number, number],
-      scale: 0.8 + Math.random() * 1.5,
+      scale: 0.5 + Math.random() * 2.0,
       hue: 0.5 + Math.random() * 0.2,
+    }));
+  }, []);
+  
+  const fishSchoolPositions = useMemo(() => {
+    return Array.from({ length: 15 }).map(() => ({
+      centerX: (Math.random() - 0.5) * 700,
+      centerY: -50 + Math.random() * 80,
+      centerZ: (Math.random() - 0.5) * 700,
+      count: 15 + Math.floor(Math.random() * 20),
     }));
   }, []);
   
@@ -110,19 +119,15 @@ export function AmbientLife() {
       ))}
       
       {/* Small ambient fish schools in distance */}
-      {Array.from({ length: 3 }).map((_, i) => {
-        const centerX = (Math.random() - 0.5) * 400;
-        const centerY = -10 + Math.random() * 30;
-        const centerZ = (Math.random() - 0.5) * 400;
-        
-        return (
-          <SchoolOfFish
-            key={`school-${i}`}
-            center={[centerX, centerY, centerZ]}
-            count={20}
-          />
-        );
-      })}
+      {fishSchoolPositions.map((school, i) => (
+        <SchoolOfFish
+          key={`school-${i}`}
+          centerX={school.centerX}
+          centerY={school.centerY}
+          centerZ={school.centerZ}
+          count={school.count}
+        />
+      ))}
     </group>
   );
 }
@@ -133,15 +138,15 @@ const tempCenterForce = new THREE.Vector3();
 const forwardVec = new THREE.Vector3(0, 0, 1);
 const tempVel = new THREE.Vector3();
 
-function SchoolOfFish({ center, count }: { center: [number, number, number]; count: number }) {
+function SchoolOfFish({ centerX, centerY, centerZ, count }: { centerX: number, centerY: number, centerZ: number, count: number }) {
   const meshRef = useRef<THREE.InstancedMesh>(null);
   
   const fishData = useMemo(() => {
     return Array.from({ length: count }).map(() => ({
       pos: new THREE.Vector3(
-        center[0] + (Math.random() - 0.5) * 15,
-        center[1] + (Math.random() - 0.5) * 8,
-        center[2] + (Math.random() - 0.5) * 15
+        centerX + (Math.random() - 0.5) * 15,
+        centerY + (Math.random() - 0.5) * 8,
+        centerZ + (Math.random() - 0.5) * 15
       ),
       vel: new THREE.Vector3(
         (Math.random() - 0.5) * 0.05,
@@ -149,12 +154,12 @@ function SchoolOfFish({ center, count }: { center: [number, number, number]; cou
         (Math.random() - 0.5) * 0.05
       ),
     }));
-  }, [center, count]);
+  }, [centerX, centerY, centerZ, count]);
   
   useFrame(() => {
     if (!meshRef.current) return;
     
-    tempCenterVec.set(center[0], center[1], center[2]);
+    tempCenterVec.set(centerX, centerY, centerZ);
     
     fishData.forEach((fish, i) => {
       tempCenterForce.copy(tempCenterVec).sub(fish.pos).normalize().multiplyScalar(0.005);
