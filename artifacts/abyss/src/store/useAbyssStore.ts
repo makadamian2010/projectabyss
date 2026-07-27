@@ -22,6 +22,7 @@ interface AbyssState {
   cameraPreset: string;
   submarineRef: any;
   currentRoom: string | null;
+  activeTerminal: string | null;
   
   // Scroll-driven tour state
   tourActive: boolean;
@@ -55,6 +56,7 @@ interface AbyssState {
   setCameraPreset: (preset: string) => void;
   setSubmarineRef: (ref: any) => void;
   setCurrentRoom: (room: string | null) => void;
+  setActiveTerminal: (terminal: string | null) => void;
   
   setTourActive: (active: boolean) => void;
   setTourProgress: (progress: number) => void;
@@ -84,6 +86,7 @@ export const useAbyssStore = create<AbyssState>((set, get) => ({
   cameraPreset: 'Wide',
   submarineRef: null,
   currentRoom: null,
+  activeTerminal: null,
   
   tourActive: false, // Will be activated after splash
   tourProgress: 0,
@@ -128,7 +131,8 @@ export const useAbyssStore = create<AbyssState>((set, get) => ({
   setSelectedAnimal: (animal) => set({ selectedAnimal: animal }),
   setCameraPreset: (preset) => set({ cameraPreset: preset }),
   setSubmarineRef: (ref) => set({ submarineRef: ref }),
-  setCurrentRoom: (room) => set({ currentRoom: room }),
+  setCurrentRoom: (room) => set({ currentRoom: room, activeTerminal: null }),
+  setActiveTerminal: (terminal) => set({ activeTerminal: terminal }),
   
   setTourActive: (active) => set({ tourActive: active }),
   setTourProgress: (progress) => set({ tourProgress: progress }),

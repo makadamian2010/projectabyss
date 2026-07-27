@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useAbyssStore } from '../store/useAbyssStore';
 import { AnimalCard } from './AnimalCard';
 import { ROOMS, getRoom } from '../scene/interiorRooms';
+import { getTerminal } from '../scene/terminals';
 import { OCEAN_REGIONS } from '../scene/regions';
 import { useIsMobile } from '../hooks/use-mobile';
 
@@ -101,6 +102,67 @@ function CleanupStats({ statsUpdating, compact }: { statsUpdating: boolean; comp
       <div className="flex justify-between">
         <span>ANIMALS PROTECTED:</span>
         <span className={statsUpdating ? 'stats-updating' : ''}>{cleanupStats.animalsProtected}</span>
+      </div>
+    </div>
+  );
+}
+
+/** Detail panel opened by clicking an in-world terminal (holo screen/console) */
+function TerminalPanel({ compact }: { compact?: boolean }) {
+  const activeTerminal = useAbyssStore(s => s.activeTerminal);
+  const setActiveTerminal = useAbyssStore(s => s.setActiveTerminal);
+  const terminal = getTerminal(activeTerminal);
+  if (!terminal) return null;
+
+  return (
+    <div className={`pointer-events-auto absolute left-1/2 -translate-x-1/2 z-20 ${compact ? 'top-16 w-[min(92vw,360px)] max-h-[70vh]' : 'top-1/2 -translate-y-1/2 w-[420px] max-h-[80vh]'}`}>
+      <div className="holo-panel p-4 font-mono flex flex-col gap-3 overflow-y-auto max-h-[inherit] animate-fade-in" style={{ borderColor: `${terminal.color}66` }}>
+        <div className="flex items-start justify-between gap-3 border-b pb-2" style={{ borderColor: `${terminal.color}4D` }}>
+          <div className="min-w-0">
+            <div className="text-[9px] tracking-widest opacity-60 truncate">{terminal.subtitle}</div>
+            <div className="text-sm font-bold tracking-widest holo-text" style={{ color: terminal.color, fontFamily: 'var(--font-display)' }}>
+              {terminal.name}
+            </div>
+          </div>
+          <button
+            aria-label="Close terminal"
+            onClick={() => setActiveTerminal(null)}
+            className="holo-button px-2 py-1 text-xs shrink-0"
+          >
+            ✕
+          </button>
+        </div>
+
+        {terminal.sections.map(section => (
+          <div key={section.heading}>
+            <div className="text-[9px] tracking-widest opacity-60 border-b border-[#00E5FF]/20 pb-1 mb-1.5" style={{ color: terminal.color }}>
+              {section.heading}
+            </div>
+            <div className="flex flex-col gap-1 text-[11px] holo-text">
+              {section.lines.map(line => (
+                <div key={line.label} className="flex justify-between gap-3">
+                  <span className="opacity-70">{line.label}:</span>
+                  <span className={line.highlight ? '' : 'opacity-80'} style={line.highlight ? { color: terminal.color } : undefined}>
+                    {line.value}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+
+        {terminal.log && (
+          <div>
+            <div className="text-[9px] tracking-widest opacity-60 border-b border-[#00E5FF]/20 pb-1 mb-1.5" style={{ color: terminal.color }}>
+              LOG STREAM
+            </div>
+            <div className="flex flex-col gap-1 text-[10px] holo-text opacity-80">
+              {terminal.log.map(entry => (
+                <div key={entry} className="truncate">▸ {entry}</div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -232,6 +294,9 @@ function MobileHUD() {
         </div>
       )}
 
+      {/* Terminal detail panel */}
+      {!menuOpen && <TerminalPanel compact />}
+
       {/* Selected animal card */}
       {!menuOpen && selectedAnimal && (
         <div className="pointer-events-auto absolute left-2 right-2 top-16 flex justify-center hud-animal-card-mobile">
@@ -355,6 +420,9 @@ function DesktopHUD() {
             </button>
           </div>
         )}
+
+        {/* Terminal detail panel */}
+        <TerminalPanel />
 
         {/* Selected Animal Card */}
         {selectedAnimal && (

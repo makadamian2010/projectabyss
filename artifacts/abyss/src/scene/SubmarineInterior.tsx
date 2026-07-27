@@ -1,7 +1,8 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { CockpitControlPanel } from './CockpitControlPanel';
+import { useAbyssStore } from '../store/useAbyssStore';
 
 /**
  * Interior rooms rendered inside the submarine group (sub-relative coords).
@@ -17,21 +18,31 @@ import { CockpitControlPanel } from './CockpitControlPanel';
 
 const HOLO = '#00E5FF';
 
-function HoloScreen({ position, rotation = [0, 0, 0] as [number, number, number], size = [1.2, 0.7] as [number, number], color = HOLO }: {
+function HoloScreen({ position, rotation = [0, 0, 0] as [number, number, number], size = [1.2, 0.7] as [number, number], color = HOLO, terminalId }: {
   position: [number, number, number];
   rotation?: [number, number, number];
   size?: [number, number];
   color?: string;
+  /** When set, the screen becomes a clickable terminal that opens a HUD detail panel */
+  terminalId?: string;
 }) {
   const matRef = useRef<THREE.MeshBasicMaterial>(null);
+  const [hovered, setHovered] = useState(false);
+  const setActiveTerminal = useAbyssStore(s => s.setActiveTerminal);
+  const interactive = !!terminalId;
   useFrame((state) => {
     if (matRef.current) {
-      matRef.current.opacity = 0.35 + Math.sin(state.clock.elapsedTime * 4 + position[0] * 7) * 0.1;
+      const base = hovered ? 0.65 : 0.35;
+      matRef.current.opacity = base + Math.sin(state.clock.elapsedTime * 4 + position[0] * 7) * 0.1;
     }
   });
   return (
     <group position={position} rotation={rotation}>
-      <mesh>
+      <mesh
+        onClick={interactive ? (e) => { e.stopPropagation(); setActiveTerminal(terminalId!); } : undefined}
+        onPointerOver={interactive ? (e) => { e.stopPropagation(); setHovered(true); document.body.style.cursor = 'pointer'; } : undefined}
+        onPointerOut={interactive ? () => { setHovered(false); document.body.style.cursor = 'auto'; } : undefined}
+      >
         <planeGeometry args={size} />
         <meshBasicMaterial ref={matRef} color={color} transparent opacity={0.4} side={THREE.DoubleSide} />
       </mesh>
@@ -40,6 +51,13 @@ function HoloScreen({ position, rotation = [0, 0, 0] as [number, number, number]
         <planeGeometry args={[size[0] + 0.08, size[1] + 0.08]} />
         <meshStandardMaterial color="#0a1420" metalness={0.7} roughness={0.3} side={THREE.DoubleSide} />
       </mesh>
+      {/* interaction hint: pulsing corner brackets on interactive screens */}
+      {interactive && (
+        <mesh position={[size[0] / 2 - 0.06, size[1] / 2 - 0.06, 0.005]}>
+          <ringGeometry args={[0.025, 0.04, 16]} />
+          <meshBasicMaterial color={color} transparent opacity={hovered ? 1 : 0.6} side={THREE.DoubleSide} />
+        </mesh>
+      )}
     </group>
   );
 }
@@ -197,6 +215,8 @@ export function SubmarineInterior() {
           </mesh>
         ))}
         <HoloGlobe position={[5.2, -0.35, 0]} scale={0.8} />
+        {/* Mission log terminal beside the starboard bench */}
+        <HoloScreen position={[4.55, 0.35, -1.15]} rotation={[0, 0.35, 0]} size={[0.95, 0.6]} terminalId="observation-log" />
       </group>
 
       {/* ===== Captain's Bridge (x -0.6 .. 4.2) ===== */}
@@ -217,7 +237,7 @@ export function SubmarineInterior() {
         <InstrumentBank position={[3.2, -0.35, 0]} count={7} />
         <HoloScreen position={[3.9, 0.5, -0.7]} rotation={[0, -0.5, 0]} size={[1.1, 0.65]} />
         <HoloScreen position={[3.9, 0.5, 0.7]} rotation={[0, 0.5, 0]} size={[1.1, 0.65]} />
-        <HoloScreen position={[4.05, 0.55, 0]} rotation={[0, 0, 0]} size={[1.3, 0.75]} />
+        <HoloScreen position={[4.05, 0.55, 0]} rotation={[0, 0, 0]} size={[1.3, 0.75]} terminalId="bridge-helm" />
         <pointLight position={[1.8, 0.8, 0]} color="#7fd4ff" intensity={0.6} distance={5} />
         
         {/* Cockpit Control Panel */}
@@ -242,7 +262,7 @@ export function SubmarineInterior() {
         <InstrumentBank position={[-4.6, 0, 1.0]} rotation={[0, Math.PI / 2, 0]} count={4} />
         <InstrumentBank position={[-1.4, -0.2, -1.2]} count={5} />
         <InstrumentBank position={[-1.4, -0.2, 1.2]} rotation={[0, Math.PI, 0]} count={5} />
-        <HoloScreen position={[-5.1, 0.5, 0]} rotation={[0, Math.PI / 2, 0]} size={[1.8, 0.9]} color="#66ffd9" />
+        <HoloScreen position={[-5.1, 0.5, 0]} rotation={[0, Math.PI / 2, 0]} size={[1.8, 0.9]} color="#66ffd9" terminalId="ai-core-status" />
       </group>
     </group>
   );
