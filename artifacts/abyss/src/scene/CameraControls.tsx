@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { useAbyssStore } from '../store/useAbyssStore';
 import { getRoom } from './interiorRooms';
 import { TOUR_STOPS } from './tourStops';
+import { useQuality } from '../hooks/useQuality';
 
 export function CameraControls() {
   const { camera } = useThree();
@@ -16,6 +17,7 @@ export function CameraControls() {
   const currentTourStop = useAbyssStore(s => s.currentTourStop);
   const tourProgress = useAbyssStore(s => s.tourProgress);
   const freeRoamActive = useAbyssStore(s => s.freeRoamActive);
+  const quality = useQuality();
 
   const presets: Record<string, { pos: [number, number, number], targetOffset: [number, number, number] }> = {
     'Front': { pos: [30, 2, 0], targetOffset: [0, 0, 0] },
@@ -85,11 +87,19 @@ export function CameraControls() {
     <OrbitControls
       ref={controlsRef}
       enableDamping={true}
-      dampingFactor={0.05}
+      dampingFactor={quality.isTouch ? 0.1 : 0.05}
+      rotateSpeed={quality.isTouch ? 0.7 : 1}
+      zoomSpeed={quality.isTouch ? 0.8 : 1}
       minDistance={currentRoom ? 0.1 : 3}
       maxDistance={currentRoom ? 5 : 200}
       maxPolarAngle={Math.PI / 1.5}
       enabled={!tourActive || freeRoamActive}
+      // Natural touch gestures: one-finger orbit, pinch to zoom,
+      // two-finger drag to rotate/pan
+      touches={{
+        ONE: THREE.TOUCH.ROTATE,
+        TWO: THREE.TOUCH.DOLLY_PAN,
+      }}
     />
   );
 }

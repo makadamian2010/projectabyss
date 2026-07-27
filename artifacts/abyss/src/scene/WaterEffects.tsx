@@ -2,18 +2,22 @@ import { useRef, useMemo, useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useAbyssStore } from '../store/useAbyssStore';
+import { useQuality } from '../hooks/useQuality';
 
 const dummyBubble = new THREE.Object3D();
 
 export function WaterEffects() {
   const { scene } = useThree();
+  // Runtime FPS-adaptive tier (set by PerformanceMonitor)
   const quality = useAbyssStore(s => s.quality);
-  
-  // Set fog
+  // Static device capability profile (touch / low-power detection)
+  const device = useQuality();
+
+  // Set fog (denser on mobile = shorter effective draw distance)
   useEffect(() => {
-    scene.fog = new THREE.FogExp2('#020b18', 0.004);
+    scene.fog = new THREE.FogExp2('#020b18', device.fogDensity);
     return () => { scene.fog = null; };
-  }, [scene]);
+  }, [scene, device.fogDensity]);
 
   // Particles
   const maxParticles = 3000;
@@ -30,18 +34,21 @@ export function WaterEffects() {
     return { positions, speeds };
   }, []);
 
+  const particleBudget = Math.min(
+    device.particleCount,
+    quality === 'low' ? 500 : quality === 'medium' ? 1500 : 3000
+  );
+
   useEffect(() => {
     if (particlesRef.current) {
-      const count = quality === 'low' ? 500 : quality === 'medium' ? 1500 : 3000;
-      particlesRef.current.geometry.setDrawRange(0, count);
+      particlesRef.current.geometry.setDrawRange(0, particleBudget);
     }
-  }, [quality]);
+  }, [particleBudget]);
 
   useFrame((state, delta) => {
     if (particlesRef.current) {
       const positions = particlesRef.current.geometry.attributes.position.array as Float32Array;
-      const count = quality === 'low' ? 500 : quality === 'medium' ? 1500 : 3000;
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < particleBudget; i++) {
         positions[i * 3 + 1] += particlesData.speeds[i] * delta * 5;
         // Drift
         positions[i * 3] += Math.sin(state.clock.getElapsedTime() * 0.5 + i) * delta * 0.5;
@@ -70,7 +77,10 @@ export function WaterEffects() {
   useFrame((state, delta) => {
     if (!bubblesRef.current) return;
     
-    let activeBubbles = quality === 'low' ? 15 : quality === 'medium' ? 30 : bubbleCount;
+    const activeBubbles = Math.min(
+      device.bubbleCount,
+      quality === 'low' ? 15 : quality === 'medium' ? 30 : bubbleCount
+    );
     
     bubblesData.forEach((b, i) => {
       if (i >= activeBubbles) {
@@ -115,15 +125,19 @@ export function WaterEffects() {
         <pointsMaterial color="#aaffff" size={0.2} transparent opacity={0.4} sizeAttenuation={true} />
       </points>
 
-      {/* Volcanic Bubbles */}
-      <instancedMesh ref={bubblesRef} args={[new THREE.SphereGeometry(1, 8, 8), undefined, bubbleCount]}>
-        <meshPhysicalMaterial color="#ffffff" transmission={0.9} roughness={0} transparent opacity={0.6} />
+      {/* Volcanic Bubbles — cheap material on low-power GPUs (transmission is very expensive) */}
+      <instancedMesh ref={bubblesRef} args={[new THREE.SphereGeometry(1, device.isLowPower ? 6 : 8, device.isLowPower ? 6 : 8), undefined, bubbleCount]}>
+        {device.isLowPower ? (
+          <meshBasicMaterial color="#bfefff" transparent opacity={0.35} />
+        ) : (
+          <meshPhysicalMaterial color="#ffffff" transmission={0.9} roughness={0} transparent opacity={0.6} />
+        )}
       </instancedMesh>
 
       {/* God Rays */}
       {quality !== 'low' && (
         <group ref={raysRef} position={[0, 50, 0]}>
-          {Array.from({ length: 8 }).map((_, i) => (
+          {Array.from({ length: device.godRayCount }).map((_, i) => (
             <mesh key={`ray-${i}`} position={[(Math.random() - 0.5) * 100, -50, (Math.random() - 0.5) * 100]} rotation={[0, 0, (Math.random() - 0.5) * 0.2]}>
               <coneGeometry args={[10 + Math.random() * 20, 150, 16]} />
               <meshBasicMaterial color="#aaffff" transparent opacity={0.03 + Math.random() * 0.02} side={THREE.DoubleSide} depthWrite={false} blending={THREE.AdditiveBlending} />

@@ -2,6 +2,7 @@
 import { EffectComposer, Noise, Outline, HueSaturation, Scanline, Bloom, ColorDepth } from '@react-three/postprocessing';
 import { BlendFunction } from 'postprocessing';
 import { useAbyssStore } from '../store/useAbyssStore';
+import { useQuality } from '../hooks/useQuality';
 
 import { Submarine } from './Submarine';
 import { OceanFloor } from './OceanFloor';
@@ -26,6 +27,7 @@ import { PerformanceMonitor } from './PerformanceMonitor';
 export function OceanScene() {
   const visionMode = useAbyssStore(s => s.visionMode);
   const quality = useAbyssStore(s => s.quality);
+  const device = useQuality();
   
   return (
     <>
@@ -75,7 +77,7 @@ export function OceanScene() {
         </EffectComposer>
       )}
       
-      {visionMode === 'normal' && quality !== 'low' && (
+      {visionMode === 'normal' && quality !== 'low' && device.bloomEnabled && (
         <EffectComposer multisampling={quality === 'high' ? 8 : 0}>
           <Bloom luminanceThreshold={0.8} luminanceSmoothing={0.1} intensity={0.5} resolutionScale={quality === 'high' ? 1 : 0.5} />
         </EffectComposer>

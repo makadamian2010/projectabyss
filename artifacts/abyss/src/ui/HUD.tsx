@@ -3,22 +3,23 @@ import { useAbyssStore } from '../store/useAbyssStore';
 import { AnimalCard } from './AnimalCard';
 import { ROOMS, getRoom } from '../scene/interiorRooms';
 import { OCEAN_REGIONS } from '../scene/regions';
+import { useIsMobile } from '../hooks/use-mobile';
+
+const PRESETS = ['Front', 'Rear', 'Top', 'Cockpit', 'Observation Dome', 'Thrusters', 'Drone Bay', 'Wide'];
+const VISION_MODES = ['normal', 'sonar', 'nightvision', 'ai'] as const;
 
 export function HUD() {
-  const visionMode = useAbyssStore(s => s.visionMode);
-  const setVisionMode = useAbyssStore(s => s.setVisionMode);
+  const isMobile = useIsMobile();
+  return isMobile ? <MobileHUD /> : <DesktopHUD />;
+}
+
+/** Simulated telemetry + cleanup stat ticking + region-name toasts (shared) */
+function useHudState() {
   const cleanupActive = useAbyssStore(s => s.cleanupActive);
-  const setCleanupActive = useAbyssStore(s => s.setCleanupActive);
-  const cleanupStats = useAbyssStore(s => s.cleanupStats);
-  const cameraPreset = useAbyssStore(s => s.cameraPreset);
-  const setCameraPreset = useAbyssStore(s => s.setCameraPreset);
-  const selectedAnimal = useAbyssStore(s => s.selectedAnimal);
-  const currentRoom = useAbyssStore(s => s.currentRoom);
-  const setCurrentRoom = useAbyssStore(s => s.setCurrentRoom);
   const tickCleanupStats = useAbyssStore(s => s.tickCleanupStats);
   const tourActive = useAbyssStore(s => s.tourActive);
   const currentRegion = useAbyssStore(s => s.currentRegion);
-  
+
   const [depth, setDepth] = useState(847.0);
   const [pressure, setPressure] = useState(84.7);
   const [temp, setTemp] = useState(2.3);
@@ -34,34 +35,34 @@ export function HUD() {
     }, 1000);
     return () => clearInterval(interval);
   }, []);
-  
+
   // Auto-update cleanup stats while active
   useEffect(() => {
     if (!cleanupActive) return;
-    
+
     const interval = setInterval(() => {
       tickCleanupStats();
       setStatsUpdating(true);
       setTimeout(() => setStatsUpdating(false), 400);
     }, 2000 + Math.random() * 2000); // Random interval 2-4s
-    
+
     return () => clearInterval(interval);
   }, [cleanupActive, tickCleanupStats]);
-  
+
   // Show region name when it changes
   useEffect(() => {
     if (currentRegion && !tourActive) {
       setShowRegionName(true);
-      
+
       if (regionTimeoutRef.current) {
         window.clearTimeout(regionTimeoutRef.current);
       }
-      
+
       regionTimeoutRef.current = window.setTimeout(() => {
         setShowRegionName(false);
       }, 3000);
     }
-    
+
     return () => {
       if (regionTimeoutRef.current) {
         window.clearTimeout(regionTimeoutRef.current);
@@ -69,14 +70,187 @@ export function HUD() {
     };
   }, [currentRegion, tourActive]);
 
-  const presets = ['Front', 'Rear', 'Top', 'Cockpit', 'Observation Dome', 'Thrusters', 'Drone Bay', 'Wide'];
-  const visionModes = ['normal', 'sonar', 'nightvision', 'ai'] as const;
+  const regionData = currentRegion ? OCEAN_REGIONS.find(r => r.id === currentRegion) : null;
+
+  return { depth, pressure, temp, statsUpdating, showRegionName, regionData, tourActive };
+}
+
+function CleanupStats({ statsUpdating, compact }: { statsUpdating: boolean; compact?: boolean }) {
+  const cleanupStats = useAbyssStore(s => s.cleanupStats);
+  return (
+    <div className={`flex flex-col w-full font-mono holo-text ${compact ? 'gap-1.5 text-[10px] mt-2' : 'gap-2 text-xs mt-2'}`}>
+      <div className="flex justify-between">
+        <span>OCEAN HEALTH:</span>
+        <span className={`text-[#00E5FF] ${statsUpdating ? 'stats-updating' : ''}`}>{cleanupStats.oceanHealth.toFixed(1)}%</span>
+      </div>
+      <div className={`w-full bg-black/50 border border-[#00E5FF]/30 ${compact ? 'h-1.5' : 'h-2'}`}>
+        <div className="h-full bg-[#00E5FF] transition-all duration-1000" style={{ width: `${cleanupStats.oceanHealth}%` }}></div>
+      </div>
+      <div className="flex justify-between mt-1">
+        <span>PLASTIC REMOVED:</span>
+        <span className={statsUpdating ? 'stats-updating' : ''}>{cleanupStats.plasticRemoved.toFixed(1)} kg</span>
+      </div>
+      <div className="flex justify-between">
+        <span>DEBRIS COLLECTED:</span>
+        <span className={statsUpdating ? 'stats-updating' : ''}>{cleanupStats.debrisCollected}</span>
+      </div>
+      <div className="flex justify-between">
+        <span>POLLUTION REMAINING:</span>
+        <span className={statsUpdating ? 'stats-updating' : ''}>{cleanupStats.pollutionRemaining || 0}</span>
+      </div>
+      <div className="flex justify-between">
+        <span>ANIMALS PROTECTED:</span>
+        <span className={statsUpdating ? 'stats-updating' : ''}>{cleanupStats.animalsProtected}</span>
+      </div>
+    </div>
+  );
+}
+
+/* ----------------------------- MOBILE HUD ----------------------------- */
+
+function MobileHUD() {
+  const { visionMode, setVisionMode, cleanupActive, setCleanupActive, cameraPreset, setCameraPreset, selectedAnimal, currentRoom, setCurrentRoom } = useAbyssStore();
+  const { depth, statsUpdating, showRegionName, regionData, tourActive } = useHudState();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  return (
+    <div className="absolute inset-0 pointer-events-none z-10 hud-safe">
+      {/* Region name toast */}
+      {showRegionName && regionData && !tourActive && (
+        <div className="absolute top-20 left-1/2 -translate-x-1/2 pointer-events-none max-w-[90vw]">
+          <div className="holo-panel p-3 text-center animate-fade-in">
+            <div className="text-[10px] opacity-60 tracking-widest mb-1">ENTERING REGION</div>
+            <div className="text-base font-bold tracking-wider holo-text" style={{ fontFamily: 'var(--font-display)' }}>
+              {regionData.name.toUpperCase()}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Top bar: title + depth + menu toggle (hidden during tour) */}
+      <div className={`absolute top-0 left-0 right-0 flex items-center justify-between gap-2 p-2 pt-[max(0.5rem,env(safe-area-inset-top))] transition-opacity duration-500 ${tourActive && !menuOpen ? 'opacity-0' : 'opacity-100'}`}>
+        <div className="holo-panel px-3 py-2 holo-text font-mono text-[11px] flex items-center gap-2 pointer-events-auto min-w-0">
+          <span className="w-2 h-2 bg-[#00E5FF] animate-pulse shrink-0"></span>
+          <span className="font-bold tracking-widest truncate">ABYSS</span>
+          <span className="opacity-70 whitespace-nowrap">{depth.toFixed(0)}m</span>
+        </div>
+        <button
+          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          onClick={() => setMenuOpen(o => !o)}
+          className="holo-button pointer-events-auto w-11 h-11 flex flex-col items-center justify-center gap-[5px] shrink-0"
+        >
+          {menuOpen ? (
+            <span className="text-lg leading-none">✕</span>
+          ) : (
+            <>
+              <span className="block w-5 h-[2px] bg-[#00E5FF]"></span>
+              <span className="block w-5 h-[2px] bg-[#00E5FF]"></span>
+              <span className="block w-5 h-[2px] bg-[#00E5FF]"></span>
+            </>
+          )}
+        </button>
+      </div>
+
+      {/* Slide-in menu drawer */}
+      {menuOpen && (
+        <div className="absolute inset-x-0 top-14 bottom-0 pointer-events-auto overflow-y-auto p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="holo-panel p-4 flex flex-col gap-4 font-mono">
+            {/* Optics */}
+            <div>
+              <div className="text-[10px] text-[#00E5FF]/70 tracking-widest border-b border-[#00E5FF]/30 pb-1 mb-2">OPTICS MODE</div>
+              <div className="grid grid-cols-2 gap-2">
+                {VISION_MODES.map(mode => (
+                  <button
+                    key={mode}
+                    onClick={() => setVisionMode(mode)}
+                    className={`holo-button px-2 py-2.5 text-[10px] ${visionMode === mode ? 'active' : ''}`}
+                  >
+                    {mode.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Camera presets */}
+            <div>
+              <div className="text-[10px] text-[#00E5FF]/70 tracking-widest border-b border-[#00E5FF]/30 pb-1 mb-2">CAMERA</div>
+              <div className="grid grid-cols-2 gap-2">
+                {PRESETS.map(preset => (
+                  <button
+                    key={preset}
+                    onClick={() => { setCurrentRoom(null); setCameraPreset(preset); setMenuOpen(false); }}
+                    className={`holo-button px-2 py-2.5 text-[10px] ${cameraPreset === preset && !currentRoom ? 'active' : ''}`}
+                  >
+                    {preset.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Interior rooms */}
+            <div>
+              <div className="text-[10px] text-[#00E5FF]/70 tracking-widest border-b border-[#00E5FF]/30 pb-1 mb-2">INTERIOR</div>
+              <div className="grid grid-cols-2 gap-2">
+                {ROOMS.map(room => (
+                  <button
+                    key={room.id}
+                    onClick={() => { setCurrentRoom(room.id); setMenuOpen(false); }}
+                    className={`holo-button px-2 py-2.5 text-[10px] ${currentRoom === room.id ? 'active' : ''}`}
+                  >
+                    {room.name.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Cleanup */}
+            <div>
+              <button
+                className={`holo-button px-4 py-3 text-xs font-bold w-full ${cleanupActive ? 'active !text-[#00E5FF] !border-[#00E5FF]' : ''}`}
+                onClick={() => setCleanupActive(!cleanupActive)}
+              >
+                {cleanupActive ? 'AI CLEANUP: ENGAGED' : 'INITIATE AI CLEANUP'}
+              </button>
+              {cleanupActive && <CleanupStats statsUpdating={statsUpdating} compact />}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Bottom strip: room breadcrumb / exit (only in interior) */}
+      {!menuOpen && currentRoom && (
+        <div className="absolute bottom-0 left-0 right-0 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex justify-center">
+          <div className="holo-panel px-3 py-2 pointer-events-auto flex items-center gap-3 font-mono max-w-full">
+            <span className="text-[10px] holo-text text-[#00E5FF] truncate">{getRoom(currentRoom)?.name.toUpperCase()}</span>
+            <button
+              onClick={() => setCurrentRoom(null)}
+              className="holo-button px-3 py-1.5 text-[10px] font-bold whitespace-nowrap shrink-0"
+            >
+              ← EXIT
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Selected animal card */}
+      {!menuOpen && selectedAnimal && (
+        <div className="pointer-events-auto absolute left-2 right-2 top-16 flex justify-center hud-animal-card-mobile">
+          <AnimalCard animal={selectedAnimal} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ----------------------------- DESKTOP HUD ----------------------------- */
+
+function DesktopHUD() {
+  const { visionMode, setVisionMode, cleanupActive, setCleanupActive, cameraPreset, setCameraPreset, selectedAnimal, currentRoom, setCurrentRoom } = useAbyssStore();
+  const { depth, pressure, temp, statsUpdating, showRegionName, regionData, tourActive } = useHudState();
 
   // Hide most HUD during tour
   const hideDuringTour = tourActive;
-  
-  const regionData = currentRegion ? OCEAN_REGIONS.find(r => r.id === currentRegion) : null;
-  
+
   return (
     <div className="absolute inset-0 pointer-events-none z-10 flex flex-col justify-between px-6 pb-6 pt-24">
       
@@ -114,33 +288,7 @@ export function HUD() {
             {cleanupActive ? 'AI CLEANUP: ENGAGED' : 'INITIATE AI CLEANUP'}
           </button>
           
-          {cleanupActive && (
-            <div className="flex flex-col gap-2 w-full text-xs mt-2 font-mono holo-text">
-              <div className="flex justify-between">
-                <span>OCEAN HEALTH:</span>
-                <span className={`text-[#00E5FF] ${statsUpdating ? 'stats-updating' : ''}`}>{cleanupStats.oceanHealth.toFixed(1)}%</span>
-              </div>
-              <div className="w-full h-2 bg-black/50 border border-[#00E5FF]/30">
-                <div className="h-full bg-[#00E5FF] transition-all duration-1000" style={{ width: `${cleanupStats.oceanHealth}%` }}></div>
-              </div>
-              <div className="flex justify-between mt-1">
-                <span>PLASTIC REMOVED:</span>
-                <span className={statsUpdating ? 'stats-updating' : ''}>{cleanupStats.plasticRemoved.toFixed(1)} kg</span>
-              </div>
-              <div className="flex justify-between">
-                <span>DEBRIS COLLECTED:</span>
-                <span className={statsUpdating ? 'stats-updating' : ''}>{cleanupStats.debrisCollected}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>POLLUTION REMAINING:</span>
-                <span className={statsUpdating ? 'stats-updating' : ''}>{cleanupStats.pollutionRemaining || 0}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>ANIMALS PROTECTED:</span>
-                <span className={statsUpdating ? 'stats-updating' : ''}>{cleanupStats.animalsProtected}</span>
-              </div>
-            </div>
-          )}
+          {cleanupActive && <CleanupStats statsUpdating={statsUpdating} />}
         </div>
       </div>
 
@@ -150,7 +298,7 @@ export function HUD() {
         {/* Left side: Vision Mode */}
         <div className="holo-panel p-3 pointer-events-auto flex flex-col gap-2">
           <div className="text-xs text-[#00E5FF]/70 mb-2 tracking-widest border-b border-[#00E5FF]/30 pb-1">OPTICS MODE</div>
-          {visionModes.map(mode => (
+          {VISION_MODES.map(mode => (
             <button 
               key={mode}
               onClick={() => setVisionMode(mode)}
@@ -237,7 +385,7 @@ export function HUD() {
 
         {/* Bottom Center: Camera Presets */}
         <div className="holo-panel p-3 pointer-events-auto flex gap-2 overflow-x-auto max-w-[50vw]">
-          {presets.map(preset => (
+          {PRESETS.map(preset => (
             <button 
               key={preset}
               onClick={() => { setCurrentRoom(null); setCameraPreset(preset); }}

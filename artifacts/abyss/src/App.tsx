@@ -10,10 +10,14 @@ import { ToastNotifications } from './ui/ToastNotifications';
 import { ScrollTourController } from './scene/ScrollTourController';
 import { Loader } from '@react-three/drei';
 import { useAbyssStore } from './store/useAbyssStore';
+import { useQuality } from './hooks/useQuality';
 
 export default function App() {
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useState(
+    () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('autostart')
+  );
   const setTourActive = useAbyssStore(s => s.setTourActive);
+  const quality = useQuality();
 
   const startAudio = () => {
     const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
@@ -67,9 +71,9 @@ export default function App() {
           onClick={startAudio}
         >
           <div className="flex flex-col items-center gap-6 text-[#00E5FF] font-mono hover:scale-105 transition-transform duration-500">
-            <h1 className="text-4xl md:text-5xl font-bold tracking-[0.3em] text-center holo-text" style={{ fontFamily: 'var(--font-display)' }}>PROJECT ABYSS</h1>
-            <div className="h-[1px] w-64 bg-[#00E5FF]/50 animate-pulse"></div>
-            <p className="tracking-widest opacity-80 animate-pulse text-sm">CLICK TO ENTER</p>
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold tracking-[0.3em] text-center holo-text px-4" style={{ fontFamily: 'var(--font-display)' }}>PROJECT ABYSS</h1>
+            <div className="h-[1px] w-48 sm:w-64 bg-[#00E5FF]/50 animate-pulse"></div>
+            <p className="tracking-widest opacity-80 animate-pulse text-sm">{quality.isTouch ? 'TAP TO ENTER' : 'CLICK TO ENTER'}</p>
             <p className="text-xs opacity-60 mt-2">Deep-ocean exploration experience</p>
           </div>
           
@@ -89,9 +93,9 @@ export default function App() {
         <>
           <ScrollTourController />
           <Canvas
-            camera={{ fov: 60, near: 0.1, far: 2000 }}
-            dpr={[1, 2]}
-            gl={{ antialias: true, logarithmicDepthBuffer: true }}
+            camera={{ fov: 60, near: 0.1, far: quality.farPlane }}
+            dpr={quality.dpr}
+            gl={{ antialias: quality.antialias, logarithmicDepthBuffer: true }}
           >
             <color attach="background" args={['#020b18']} />
             <Suspense fallback={null}>

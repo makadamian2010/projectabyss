@@ -78,6 +78,49 @@ html, body, #root {
   text-shadow: 0 0 8px #00E5FF;
 }
 
+/* ===== Mobile / touch adjustments ===== */
+html, body {
+  /* Prevent browser pinch-zoom / pull-to-refresh from fighting 3D gestures */
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+canvas {
+  touch-action: none;
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .holo-panel {
+    /* backdrop-filter blur is expensive on mobile GPUs */
+    backdrop-filter: none;
+    background: rgba(0, 20, 40, 0.85);
+  }
+
+  .holo-button {
+    min-height: 40px; /* comfortable touch target */
+  }
+
+  .hud-animal-card-mobile > * {
+    max-width: calc(100vw - 1rem);
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+}
+
+/* Allow scrolling inside HUD drawers even though the page blocks touch */
+.hud-safe .pointer-events-auto {
+  touch-action: pan-y;
+}
+
+/* Use small viewport units on mobile browsers with dynamic toolbars */
+@supports (height: 100svh) {
+  html, body, #root {
+    height: 100svh;
+  }
+}
+
 .warning-text {
   color: #FF9500;
   text-shadow: 0 0 8px rgba(255, 149, 0, 0.6);
