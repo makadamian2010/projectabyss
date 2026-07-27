@@ -5,6 +5,7 @@ import { ROOMS, getRoom } from '../scene/interiorRooms';
 import { getTerminal } from '../scene/terminals';
 import { OCEAN_REGIONS } from '../scene/regions';
 import { useIsMobile } from '../hooks/use-mobile';
+import { AudioControls } from './AudioControls';
 
 const PRESETS = ['Front', 'Rear', 'Top', 'Cockpit', 'Observation Dome', 'Thrusters', 'Drone Bay', 'Wide'];
 const VISION_MODES = ['normal', 'sonar', 'nightvision', 'ai'] as const;
@@ -217,6 +218,12 @@ function MobileHUD() {
       {menuOpen && (
         <div className="absolute inset-x-0 top-14 bottom-0 pointer-events-auto overflow-y-auto p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div className="holo-panel p-4 flex flex-col gap-4 font-mono">
+            {/* Sound */}
+            <div>
+              <div className="text-[10px] text-[#00E5FF]/70 tracking-widest border-b border-[#00E5FF]/30 pb-1 mb-2">SOUND</div>
+              <AudioControls compact />
+            </div>
+
             {/* Optics */}
             <div>
               <div className="text-[10px] text-[#00E5FF]/70 tracking-widest border-b border-[#00E5FF]/30 pb-1 mb-2">OPTICS MODE</div>

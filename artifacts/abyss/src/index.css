@@ -78,6 +78,37 @@ html, body, #root {
   text-shadow: 0 0 8px #00E5FF;
 }
 
+/* Holo volume slider */
+.holo-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: rgba(0, 200, 255, 0.25);
+  border: 1px solid rgba(0, 200, 255, 0.4);
+  outline: none;
+  cursor: pointer;
+}
+
+.holo-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  background: #00E5FF;
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.8);
+  cursor: pointer;
+}
+
+.holo-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: none;
+  border-radius: 0;
+  background: #00E5FF;
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.8);
+  cursor: pointer;
+}
+
 /* ===== Mobile / touch adjustments ===== */
 html, body {
   /* Prevent browser pinch-zoom / pull-to-refresh from fighting 3D gestures */

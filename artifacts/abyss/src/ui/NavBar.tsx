@@ -1,5 +1,7 @@
 import { useAbyssStore } from '../store/useAbyssStore';
 import { useQuality } from '../hooks/useQuality';
+import { AudioControls } from './AudioControls';
+import { useIsMobile } from '../hooks/use-mobile';
 
 export function NavBar() {
   const showAbout = useAbyssStore(s => s.showAbout);
@@ -14,6 +16,7 @@ export function NavBar() {
   const freeCamActive = useAbyssStore(s => s.freeCamActive);
   const setFreeCamActive = useAbyssStore(s => s.setFreeCamActive);
   const quality = useQuality();
+  const isMobile = useIsMobile();
 
   const handleSkipToExplore = () => {
     setTourActive(false);
@@ -46,7 +49,9 @@ export function NavBar() {
         </div>
         
         {/* Nav Links */}
-        <div className="flex gap-3 pointer-events-auto">
+        <div className="flex gap-3 pointer-events-auto items-stretch">
+          {!isMobile && <AudioControls />}
+
           {freeRoamActive && !quality.isTouch && (
             <button
               onClick={() => setFreeCamActive(!freeCamActive)}

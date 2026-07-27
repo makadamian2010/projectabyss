@@ -12,6 +12,29 @@ export interface SpatialSource {
   setPosition: (x: number, y: number, z: number) => void;
 }
 
+const VOLUME_KEY = 'abyss-audio-volume';
+const MUTED_KEY = 'abyss-audio-muted';
+const BASE_MASTER_GAIN = 0.9;
+
+function loadStoredVolume(): number {
+  try {
+    const raw = localStorage.getItem(VOLUME_KEY);
+    if (raw === null) return 1;
+    const v = parseFloat(raw);
+    return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 1;
+  } catch {
+    return 1;
+  }
+}
+
+function loadStoredMuted(): boolean {
+  try {
+    return localStorage.getItem(MUTED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 class AudioEngine {
   ctx: AudioContext | null = null;
   master: GainNode | null = null;
@@ -20,8 +43,51 @@ class AudioEngine {
   whaleSource: SpatialSource | null = null;
   ventSources: SpatialSource[] = [];
 
+  /** User volume preference, 0..1 (multiplied into the base master gain). */
+  volume = loadStoredVolume();
+  muted = loadStoredMuted();
+  private listeners = new Set<() => void>();
+
   get initialized() {
     return this.ctx !== null;
+  }
+
+  /** Subscribe to volume/mute changes. Returns an unsubscribe function. */
+  subscribe(fn: () => void) {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  private notify() {
+    this.listeners.forEach(fn => fn());
+  }
+
+  private applyMasterGain() {
+    if (!this.ctx || !this.master) return;
+    const target = this.muted ? 0 : BASE_MASTER_GAIN * this.volume;
+    this.master.gain.setTargetAtTime(target, this.ctx.currentTime, 0.05);
+  }
+
+  setVolume(v: number) {
+    this.volume = Math.min(1, Math.max(0, v));
+    try {
+      localStorage.setItem(VOLUME_KEY, String(this.volume));
+    } catch { /* private mode — preference just won't persist */ }
+    this.applyMasterGain();
+    this.notify();
+  }
+
+  setMuted(muted: boolean) {
+    this.muted = muted;
+    try {
+      localStorage.setItem(MUTED_KEY, muted ? '1' : '0');
+    } catch { /* private mode — preference just won't persist */ }
+    this.applyMasterGain();
+    this.notify();
+  }
+
+  toggleMuted() {
+    this.setMuted(!this.muted);
   }
 
   init() {
@@ -31,7 +97,7 @@ class AudioEngine {
     this.ctx = ctx;
 
     this.master = ctx.createGain();
-    this.master.gain.value = 0.9;
+    this.master.gain.value = this.muted ? 0 : BASE_MASTER_GAIN * this.volume;
     this.master.connect(ctx.destination);
 
     this.startAmbientRumble();
