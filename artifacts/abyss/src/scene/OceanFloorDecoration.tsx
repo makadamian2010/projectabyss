@@ -1,7 +1,8 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useLayoutEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { getRegionAt } from './regions';
+import { getTerrainHeight } from './terrain';
 
 // Seeded random number generator
 function seededRandom(seed: number): () => number {
@@ -14,6 +15,10 @@ function seededRandom(seed: number): () => number {
 
 const dummyKelp = new THREE.Object3D();
 const dummyCoral = new THREE.Object3D();
+const dummyArch = new THREE.Object3D();
+const dummySpire = new THREE.Object3D();
+const dummyRuin = new THREE.Object3D();
+const dummyAnchor = new THREE.Object3D();
 const tempColor = new THREE.Color();
 
 export function OceanFloorDecoration() {
@@ -22,6 +27,10 @@ export function OceanFloorDecoration() {
   const rockInstancesRef = useRef<THREE.InstancedMesh>(null);
   const plantInstancesRef = useRef<THREE.InstancedMesh>(null);
   const shellInstancesRef = useRef<THREE.InstancedMesh>(null);
+  const archInstancesRef = useRef<THREE.InstancedMesh>(null);
+  const spireInstancesRef = useRef<THREE.InstancedMesh>(null);
+  const ruinInstancesRef = useRef<THREE.InstancedMesh>(null);
+  const anchorInstancesRef = useRef<THREE.InstancedMesh>(null);
   
   // Generate decoration positions based on regions
   const decorationData = useMemo(() => {
@@ -31,6 +40,10 @@ export function OceanFloorDecoration() {
     const rocks: Array<{ pos: THREE.Vector3; scale: THREE.Vector3; rotation: THREE.Euler }> = [];
     const plants: Array<{ pos: THREE.Vector3; scale: number; color: THREE.Color }> = [];
     const shells: Array<{ pos: THREE.Vector3; scale: number; rotation: number }> = [];
+    const arches: Array<{ pos: THREE.Vector3; scale: THREE.Vector3; rotation: THREE.Euler }> = [];
+    const spires: Array<{ pos: THREE.Vector3; scale: THREE.Vector3; rotation: THREE.Euler }> = [];
+    const ruins: Array<{ pos: THREE.Vector3; scale: THREE.Vector3; rotation: THREE.Euler }> = [];
+    const anchors: Array<{ pos: THREE.Vector3; scale: THREE.Vector3; rotation: THREE.Euler }> = [];
     
     // Sample the world in a grid and place decorations based on region
     const gridSize = 15;
@@ -50,72 +63,90 @@ export function OceanFloorDecoration() {
         
         const offsetX = x + (localRand() - 0.5) * gridSize * 0.8;
         const offsetZ = z + (localRand() - 0.5) * gridSize * 0.8;
+        const terrainY = getTerrainHeight(offsetX, offsetZ);
         
-        // Coral (coral reef, bioluminescent zones)
+        // Coral
         if ((region.terrainType === 'coral' || region.id === 'bioluminescent-zone') && localRand() < 0.4) {
           const isBiolum = region.id === 'bioluminescent-zone';
           corals.push({
-            pos: new THREE.Vector3(offsetX, -48 + localRand() * 2, offsetZ),
-            scale: new THREE.Vector3(
-              0.8 + localRand() * 1.2,
-              1.2 + localRand() * 2.5,
-              0.8 + localRand() * 1.2
-            ),
+            pos: new THREE.Vector3(offsetX, terrainY, offsetZ),
+            scale: new THREE.Vector3(0.8 + localRand() * 1.2, 1.2 + localRand() * 2.5, 0.8 + localRand() * 1.2),
             rotation: localRand() * Math.PI * 2,
-            color: isBiolum 
-              ? new THREE.Color().setHSL(0.5 + localRand() * 0.15, 0.8, 0.5)
-              : new THREE.Color().setHSL(0.05 + localRand() * 0.1, 0.6, 0.4),
+            color: isBiolum ? new THREE.Color().setHSL(0.5 + localRand() * 0.15, 0.8, 0.5) : new THREE.Color().setHSL(0.05 + localRand() * 0.1, 0.6, 0.4),
           });
         }
         
-        // Kelp (kelp forest)
-        if (region.terrainType === 'kelp' && localRand() < 0.5) {
-          kelps.push({
-            pos: new THREE.Vector3(offsetX, -49, offsetZ),
-            scale: 8 + localRand() * 12,
-            phase: localRand() * Math.PI * 2,
-          });
+        // Kelp clusters
+        if (region.terrainType === 'kelp' && localRand() < 0.6) {
+          kelps.push({ pos: new THREE.Vector3(offsetX, terrainY, offsetZ), scale: 8 + localRand() * 16, phase: localRand() * Math.PI * 2 });
+          // Add some cluster kelps around it
+          if (localRand() < 0.7) {
+            kelps.push({ pos: new THREE.Vector3(offsetX + 2, terrainY, offsetZ + 1), scale: 6 + localRand() * 10, phase: localRand() * Math.PI * 2 });
+          }
         }
         
-        // Rocks (all regions, varying density)
-        if (localRand() < 0.25 * region.decorationDensity) {
-          const isVolcanic = region.terrainType === 'volcanic';
+        // Rocks
+        if (localRand() < 0.3 * region.decorationDensity) {
           rocks.push({
-            pos: new THREE.Vector3(offsetX, -49 + localRand() * 1, offsetZ),
-            scale: new THREE.Vector3(
-              1 + localRand() * 2.5,
-              0.5 + localRand() * 1.5,
-              1 + localRand() * 2.5
-            ),
-            rotation: new THREE.Euler(
-              (localRand() - 0.5) * 0.4,
-              localRand() * Math.PI * 2,
-              (localRand() - 0.5) * 0.4
-            ),
+            pos: new THREE.Vector3(offsetX, terrainY - 0.5, offsetZ),
+            scale: new THREE.Vector3(1 + localRand() * 3, 0.5 + localRand() * 2, 1 + localRand() * 3),
+            rotation: new THREE.Euler((localRand() - 0.5) * 0.4, localRand() * Math.PI * 2, (localRand() - 0.5) * 0.4),
           });
         }
         
-        // Sea grass / plants (sand, coral areas)
-        if ((region.terrainType === 'sand' || region.terrainType === 'coral') && localRand() < 0.3) {
+        // Sea grass
+        if ((region.terrainType === 'sand' || region.terrainType === 'coral') && localRand() < 0.4) {
           plants.push({
-            pos: new THREE.Vector3(offsetX, -49.5, offsetZ),
-            scale: 0.8 + localRand() * 1.5,
+            pos: new THREE.Vector3(offsetX, terrainY, offsetZ),
+            scale: 0.8 + localRand() * 2,
             color: new THREE.Color().setHSL(0.3 + localRand() * 0.15, 0.6, 0.3),
           });
         }
         
-        // Shells (sand areas)
-        if (region.terrainType === 'sand' && localRand() < 0.15) {
-          shells.push({
-            pos: new THREE.Vector3(offsetX, -49.8, offsetZ),
-            scale: 0.3 + localRand() * 0.5,
-            rotation: localRand() * Math.PI * 2,
+        // Shells
+        if (region.terrainType === 'sand' && localRand() < 0.2) {
+          shells.push({ pos: new THREE.Vector3(offsetX, terrainY, offsetZ), scale: 0.3 + localRand() * 0.5, rotation: localRand() * Math.PI * 2 });
+        }
+        
+        // Arches (rare, all regions)
+        if (localRand() < 0.02) {
+          arches.push({
+            pos: new THREE.Vector3(offsetX, terrainY - 1, offsetZ),
+            scale: new THREE.Vector3(4 + localRand() * 4, 3 + localRand() * 3, 2 + localRand() * 2),
+            rotation: new THREE.Euler(0, localRand() * Math.PI * 2, 0),
+          });
+        }
+        
+        // Spires (volcanic/deep regions)
+        if ((region.terrainType === 'volcanic' || region.id === 'deep-trench') && localRand() < 0.08) {
+          spires.push({
+            pos: new THREE.Vector3(offsetX, terrainY - 2, offsetZ),
+            scale: new THREE.Vector3(2 + localRand() * 2, 10 + localRand() * 15, 2 + localRand() * 2),
+            rotation: new THREE.Euler((localRand() - 0.5) * 0.2, localRand() * Math.PI * 2, (localRand() - 0.5) * 0.2),
+          });
+        }
+        
+        // Ruins / Statues (scattered everywhere)
+        if (localRand() < 0.015) {
+          ruins.push({
+            pos: new THREE.Vector3(offsetX, terrainY - 0.5, offsetZ),
+            scale: new THREE.Vector3(2 + localRand(), 4 + localRand() * 2, 2 + localRand()),
+            rotation: new THREE.Euler((localRand() - 0.5) * 0.4, localRand() * Math.PI * 2, (localRand() - 0.5) * 0.4),
+          });
+        }
+        
+        // Anchors (shipwreck / sand)
+        if ((region.id === 'ship-graveyard' || region.terrainType === 'sand') && localRand() < 0.03) {
+          anchors.push({
+            pos: new THREE.Vector3(offsetX, terrainY + 0.5, offsetZ),
+            scale: new THREE.Vector3(3 + localRand(), 3 + localRand(), 1 + localRand() * 0.5),
+            rotation: new THREE.Euler(Math.PI / 2 + (localRand() - 0.5) * 0.5, localRand() * Math.PI * 2, 0),
           });
         }
       }
     }
     
-    return { corals, kelps, rocks, plants, shells };
+    return { corals, kelps, rocks, plants, shells, arches, spires, ruins, anchors };
   }, []);
   
   // Animate kelp swaying
@@ -172,8 +203,8 @@ export function OceanFloorDecoration() {
     }
   });
   
-  // Initialize static instances
-  useMemo(() => {
+  // Initialize static instances after refs mount (useMemo runs before refs attach)
+  useLayoutEffect(() => {
     if (rockInstancesRef.current) {
       const dummy = new THREE.Object3D();
       decorationData.rocks.forEach((rock, i) => {
@@ -211,6 +242,50 @@ export function OceanFloorDecoration() {
         shellInstancesRef.current!.setMatrixAt(i, dummy.matrix);
       });
       shellInstancesRef.current.instanceMatrix.needsUpdate = true;
+    }
+    if (archInstancesRef.current) {
+      const dummy = new THREE.Object3D();
+      decorationData.arches.forEach((item, i) => {
+        dummy.position.copy(item.pos);
+        dummy.scale.copy(item.scale);
+        dummy.rotation.copy(item.rotation);
+        dummy.updateMatrix();
+        archInstancesRef.current!.setMatrixAt(i, dummy.matrix);
+      });
+      archInstancesRef.current.instanceMatrix.needsUpdate = true;
+    }
+    if (spireInstancesRef.current) {
+      const dummy = new THREE.Object3D();
+      decorationData.spires.forEach((item, i) => {
+        dummy.position.copy(item.pos);
+        dummy.scale.copy(item.scale);
+        dummy.rotation.copy(item.rotation);
+        dummy.updateMatrix();
+        spireInstancesRef.current!.setMatrixAt(i, dummy.matrix);
+      });
+      spireInstancesRef.current.instanceMatrix.needsUpdate = true;
+    }
+    if (ruinInstancesRef.current) {
+      const dummy = new THREE.Object3D();
+      decorationData.ruins.forEach((item, i) => {
+        dummy.position.copy(item.pos);
+        dummy.scale.copy(item.scale);
+        dummy.rotation.copy(item.rotation);
+        dummy.updateMatrix();
+        ruinInstancesRef.current!.setMatrixAt(i, dummy.matrix);
+      });
+      ruinInstancesRef.current.instanceMatrix.needsUpdate = true;
+    }
+    if (anchorInstancesRef.current) {
+      const dummy = new THREE.Object3D();
+      decorationData.anchors.forEach((item, i) => {
+        dummy.position.copy(item.pos);
+        dummy.scale.copy(item.scale);
+        dummy.rotation.copy(item.rotation);
+        dummy.updateMatrix();
+        anchorInstancesRef.current!.setMatrixAt(i, dummy.matrix);
+      });
+      anchorInstancesRef.current.instanceMatrix.needsUpdate = true;
     }
   }, [decorationData]);
   
@@ -276,6 +351,38 @@ export function OceanFloorDecoration() {
           <meshStandardMaterial color="#d4c4b0" roughness={0.7} metalness={0.2} />
         </instancedMesh>
       )}
+      {/* Arches */}
+      {decorationData.arches.length > 0 && (
+        <instancedMesh ref={archInstancesRef} args={[undefined, undefined, decorationData.arches.length]}>
+          <torusGeometry args={[1, 0.3, 8, 16, Math.PI]} />
+          <meshStandardMaterial color="#4a4a5a" roughness={0.9} metalness={0.1} />
+        </instancedMesh>
+      )}
+
+      {/* Spires */}
+      {decorationData.spires.length > 0 && (
+        <instancedMesh ref={spireInstancesRef} args={[undefined, undefined, decorationData.spires.length]}>
+          <coneGeometry args={[1, 2, 5]} />
+          <meshStandardMaterial color="#2a2a3a" roughness={0.95} metalness={0.2} />
+        </instancedMesh>
+      )}
+
+      {/* Ruins */}
+      {decorationData.ruins.length > 0 && (
+        <instancedMesh ref={ruinInstancesRef} args={[undefined, undefined, decorationData.ruins.length]}>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial color="#7a8a8a" roughness={0.8} />
+        </instancedMesh>
+      )}
+
+      {/* Anchors */}
+      {decorationData.anchors.length > 0 && (
+        <instancedMesh ref={anchorInstancesRef} args={[undefined, undefined, decorationData.anchors.length]}>
+          <cylinderGeometry args={[0.2, 0.2, 2, 8]} />
+          <meshStandardMaterial color="#3a2a2a" roughness={1} metalness={0.5} />
+        </instancedMesh>
+      )}
+
     </group>
   );
 }

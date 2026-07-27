@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { useAbyssStore } from '../store/useAbyssStore';
 import { SubmarineInterior } from './SubmarineInterior';
 import { SubmarineArm } from './SubmarineArm';
+import { getTerrainHeight } from './terrain';
 
 const tempToCenter = new THREE.Vector3();
 const tempClampVec = new THREE.Vector3();
@@ -96,16 +97,23 @@ export function Submarine() {
         velocity.current.multiplyScalar(0.5); // Slow down
       }
       
-      // Clamp depth
-      groupRef.current.position.y = Math.max(-50, Math.min(50, groupRef.current.position.y));
-      
       // Banking/pitching based on movement
       groupRef.current.rotation.y = heading.current;
       groupRef.current.rotation.z = -movement.turn * 0.15;
       groupRef.current.rotation.x = -movement.forward * 0.08 + Math.sin(t * 0.4) * 0.01;
       
-      // Subtle float on top of movement
+      // Subtle float on top of movement (applied BEFORE the terrain clamp
+      // so the bob can never push the hull below the sea floor)
       groupRef.current.position.y += Math.sin(t * 0.5) * 0.1;
+      
+      // Clamp depth — final authority on Y each frame
+      const minHeight = getTerrainHeight(groupRef.current.position.x, groupRef.current.position.z) + 3;
+      groupRef.current.position.y = Math.max(minHeight, Math.min(50, groupRef.current.position.y));
+      
+      // Stop downward velocity if we hit the sea floor
+      if (groupRef.current.position.y <= minHeight + 0.1 && velocity.current.y < 0) {
+        velocity.current.y = 0;
+      }
     } else {
       // Gentle idle float animation
       groupRef.current.position.y = Math.sin(t * 0.5) * 0.3 + 5;

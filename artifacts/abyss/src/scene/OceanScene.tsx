@@ -60,13 +60,6 @@ export function OceanScene() {
         </EffectComposer>
       )}
       
-      {visionMode === 'thermal' && (
-        <EffectComposer multisampling={quality === 'high' ? 8 : 0}>
-          <HueSaturation hue={3} saturation={2} />
-          {quality !== 'low' ? <Bloom luminanceThreshold={0.2} luminanceSmoothing={0.9} intensity={2.5} resolutionScale={quality === 'high' ? 1 : 0.5} /> : <></>}
-        </EffectComposer>
-      )}
-      
       {visionMode === 'nightvision' && (
         <EffectComposer multisampling={quality === 'high' ? 8 : 0}>
           <HueSaturation hue={1.8} saturation={1} />

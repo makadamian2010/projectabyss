@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
+import { getTerrainHeight } from './terrain';
 
 export function OceanFloor() {
   const planeSize = 800; // Match world boundaries (radius 380 * 2 + buffer)
@@ -14,22 +15,9 @@ export function OceanFloor() {
       const x = pos.getX(i);
       const y = pos.getY(i); // Since plane is XY initially
       
-      // Calculate noise height
-      let z = Math.sin(x * 0.05) * Math.cos(y * 0.05) * 5;
-      z += Math.sin(x * 0.01) * Math.cos(y * 0.02) * 15;
-      
-      // Create a trench
-      if (Math.abs(x) < 50) {
-        z -= (50 - Math.abs(x)) * 0.5;
-      }
-      
-      // Volcanic vent mound
-      const distToVent = Math.sqrt(Math.pow(x - 80, 2) + Math.pow(y - 80, 2));
-      if (distToVent < 40) {
-        z += (40 - distToVent) * 0.8;
-      }
-
-      pos.setZ(i, z - 30); // Move entire floor down
+      // We pass world Z which is -y
+      const height = getTerrainHeight(x, -y);
+      pos.setZ(i, height);
     }
     geometry.computeVertexNormals();
     return geometry;

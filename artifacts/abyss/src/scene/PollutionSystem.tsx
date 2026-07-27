@@ -4,6 +4,10 @@ import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { useAbyssStore } from '../store/useAbyssStore';
 import { getRegionAt } from './regions';
+import { getTerrainHeight } from './terrain';
+
+// Shared interaction radius for showing collect buttons and accepting collection
+const COLLECT_RADIUS = 60;
 
 interface PollutionItem {
   id: number;
@@ -61,13 +65,37 @@ const POLLUTION_TYPES_BY_REGION: Record<string, Array<{ type: string; displayNam
   ],
 };
 
-function generatePollutionForRegion(regionId: string, center: [number, number], radius: number, count: number): PollutionItem[] {
-  const types = POLLUTION_TYPES_BY_REGION[regionId] || POLLUTION_TYPES_BY_REGION['open-ocean'];
+function generateAllPollution(count: number): PollutionItem[] {
   const items: PollutionItem[] = [];
+  const WORLD_RADIUS = 380;
+  
+  // Landmarks for light clustering
+  const landmarks = [
+    { pos: [-180, -120], radius: 40 }, // Shipwreck
+    { pos: [200, -150], radius: 40 },  // Crashed plane
+  ];
   
   for (let i = 0; i < count; i++) {
-    const angle = Math.random() * Math.PI * 2;
-    const dist = Math.random() * radius * 0.8;
+    let x = 0;
+    let z = 0;
+    
+    if (i < 20) {
+      // Cluster near landmarks (10 each)
+      const landmark = landmarks[i % 2];
+      const angle = Math.random() * Math.PI * 2;
+      const dist = Math.random() * landmark.radius;
+      x = landmark.pos[0] + Math.cos(angle) * dist;
+      z = landmark.pos[1] + Math.sin(angle) * dist;
+    } else {
+      // Uniformly distribute across the map to avoid central clumping
+      const angle = Math.random() * Math.PI * 2;
+      const dist = Math.sqrt(Math.random()) * WORLD_RADIUS * 0.95; // 0.95 to keep slightly away from edge
+      x = Math.cos(angle) * dist;
+      z = Math.sin(angle) * dist;
+    }
+    
+    const region = getRegionAt(x, z);
+    const types = POLLUTION_TYPES_BY_REGION[region.id] || POLLUTION_TYPES_BY_REGION['open-ocean'];
     const typeData = types[Math.floor(Math.random() * types.length)];
     
     items.push({
@@ -75,9 +103,10 @@ function generatePollutionForRegion(regionId: string, center: [number, number], 
       type: typeData.type,
       displayName: typeData.displayName,
       pos: new THREE.Vector3(
-        center[0] + Math.cos(angle) * dist,
-        -30 + Math.random() * 25,
-        center[1] + Math.sin(angle) * dist
+        x,
+        // Rest trash on the ocean floor (slight bob offset), never buried or floating
+        getTerrainHeight(x, z) + 0.6 + Math.random() * 1.5,
+        z
       ),
       risk: typeData.risk,
       weight: typeData.weight[0] + Math.random() * (typeData.weight[1] - typeData.weight[0]),
@@ -105,56 +134,71 @@ export function PollutionSystem() {
   const [allDebris, setAllDebris] = useState<PollutionItem[]>([]);
   const [collectingId, setCollectingId] = useState<number | null>(null);
   const [armTarget, setArmTarget] = useState<THREE.Vector3 | null>(null);
+  const [nearbyIds, setNearbyIds] = useState<Set<number>>(new Set());
   const armProgress = useRef(0);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const frameCounter = useRef(0);
 
   // Generate pollution for all regions on cleanup activation
   useEffect(() => {
     if (cleanupActive && allDebris.length === 0) {
-      const debris: PollutionItem[] = [];
-      
-      // Coral Reef
-      debris.push(...generatePollutionForRegion('coral-reef', [0, 0], 80, 15));
-      // Kelp Forest
-      debris.push(...generatePollutionForRegion('kelp-forest', [-150, 180], 90, 18));
-      // Deep Trench
-      debris.push(...generatePollutionForRegion('deep-trench', [200, -150], 70, 8));
-      // Ship Graveyard
-      debris.push(...generatePollutionForRegion('ship-graveyard', [-180, -120], 85, 20));
-      // Volcanic Area
-      debris.push(...generatePollutionForRegion('volcanic-area', [180, 180], 75, 12));
-      // Bioluminescent Zone
-      debris.push(...generatePollutionForRegion('bioluminescent-zone', [0, -220], 80, 14));
-      // Open Ocean (sparse)
-      for (let i = 0; i < 10; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const dist = 150 + Math.random() * 180;
-        debris.push(...generatePollutionForRegion('open-ocean', [Math.cos(angle) * dist, Math.sin(angle) * dist], 30, 2));
-      }
-      
+      const debris = generateAllPollution(120);
       setAllDebris(debris);
       
       // Update store with total count
       updateCleanupStats({
         pollutionRemaining: debris.length,
+        debrisCollected: 0, // Reset to 0 when starting fresh
+        oceanHealth: 72,
       });
     } else if (!cleanupActive) {
       setAllDebris([]);
     }
   }, [cleanupActive, allDebris.length, updateCleanupStats]);
 
-  // Filter debris to current region for display and interaction
+  // Calculate nearby items periodically outside of useFrame to obey zero-allocation rule
+  useEffect(() => {
+    if (!cleanupActive) return;
+    
+    const interval = setInterval(() => {
+      if (!submarineRef?.current) return;
+      const subPos = submarineRef.current.position;
+      
+      const distances = allDebris
+        .filter(d => !d.collected)
+        .map(d => ({ id: d.id, dist: subPos.distanceTo(d.pos) }))
+        .filter(d => d.dist < COLLECT_RADIUS)
+        .sort((a, b) => a.dist - b.dist)
+        .slice(0, 15);
+        
+      const newNearbySet = new Set(distances.map(d => d.id));
+      setNearbyIds(prev => {
+        let changed = newNearbySet.size !== prev.size;
+        if (!changed) {
+          for (const id of newNearbySet) {
+            if (!prev.has(id)) {
+              changed = true;
+              break;
+            }
+          }
+        }
+        return changed ? newNearbySet : prev;
+      });
+    }, 500); // 2Hz is plenty fast for UI buttons
+    
+    return () => clearInterval(interval);
+  }, [allDebris, cleanupActive, submarineRef]);
+
+  // Filter debris to nearby for display and interaction
   const visibleDebris = useMemo(() => {
-    if (!submarineRef?.current || !currentRegion) return allDebris;
+    if (!submarineRef?.current) return allDebris.filter(d => !d.collected);
     
-    const subPos = submarineRef.current.position;
-    const region = getRegionAt(subPos.x, subPos.z);
-    
-    return allDebris.filter(d => {
-      if (d.collected) return false;
-      const itemRegion = getRegionAt(d.pos.x, d.pos.z);
-      return itemRegion.id === region.id;
-    });
-  }, [allDebris, currentRegion, submarineRef]);
+    // We update this via state theoretically, but useMemo on submarineRef won't trigger re-renders
+    // as submarineRef is stable. To make debris pop in based on distance, we can just 
+    // rely on nearbyIds for the HTML buttons, and render all uncollected debris in 3D. 
+    // Three.js frustum culling handles the rest.
+    return allDebris.filter(d => !d.collected);
+  }, [allDebris, submarineRef]);
 
   // Arm animation
   useFrame((state, delta) => {
@@ -163,18 +207,24 @@ export function PollutionSystem() {
       
       if (armProgress.current >= 1) {
         // Collection complete
-        setAllDebris(prev => prev.map(d => d.id === collectingId ? { ...d, collected: true } : d));
+        setAllDebris(prev => prev.map(d => (d.id === collectingId && !d.collected) ? { ...d, collected: true } : d));
         
         const item = allDebris.find(d => d.id === collectingId);
         if (item) {
           // Update stats
           const currentStats = useAbyssStore.getState().cleanupStats;
+          const newCollected = currentStats.debrisCollected + 1;
+          const newRemaining = Math.max(0, (currentStats.pollutionRemaining || 0) - 1);
+          const total = newCollected + newRemaining;
+          const base = 72;
+          const newHealth = total > 0 ? base + (newCollected / total) * (100 - base) : 100;
+
           updateCleanupStats({
             plasticRemoved: currentStats.plasticRemoved + item.weight,
-            oceanHealth: Math.min(100, currentStats.oceanHealth + 0.8),
+            oceanHealth: Math.min(100, newHealth),
             animalsProtected: currentStats.animalsProtected + (Math.random() < 0.3 ? 1 : 0),
-            debrisCollected: currentStats.debrisCollected + 1,
-            pollutionRemaining: Math.max(0, (currentStats.pollutionRemaining || 0) - 1),
+            debrisCollected: newCollected,
+            pollutionRemaining: newRemaining,
           });
           
           // Toast notification
@@ -195,11 +245,15 @@ export function PollutionSystem() {
   const handleCollect = (id: number, pos: THREE.Vector3) => {
     if (collectingId !== null) return; // Already collecting
     
+    // Defensive double-collect guard
+    const target = allDebris.find(d => d.id === id);
+    if (!target || target.collected) return;
+    
     const subPos = submarineRef?.current?.position;
     if (!subPos) return;
     
     const distance = subPos.distanceTo(pos);
-    if (distance > 15) return; // Too far
+    if (distance > COLLECT_RADIUS) return; // Too far
     
     setCollectingId(id);
     setArmTarget(pos);
@@ -208,8 +262,11 @@ export function PollutionSystem() {
 
   const playCollectionSound = () => {
     try {
-      const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
-      const ctx = new AudioContext();
+      // Reuse a single AudioContext — browsers cap concurrent contexts
+      const AudioContextCtor = window.AudioContext || (window as any).webkitAudioContext;
+      if (!audioCtxRef.current) audioCtxRef.current = new AudioContextCtor();
+      const ctx = audioCtxRef.current;
+      if (ctx.state === 'suspended') ctx.resume();
       
       // Pleasant collection blip
       const osc1 = ctx.createOscillator();
@@ -263,7 +320,7 @@ export function PollutionSystem() {
 
       {/* Debris Objects */}
       {visibleDebris.map(debris => {
-        const isNear = submarineRef?.current ? submarineRef.current.position.distanceTo(debris.pos) < 15 : false;
+        const isNear = nearbyIds.has(debris.id);
         const isTarget = debris.id === collectingId;
         
         return (
@@ -275,12 +332,20 @@ export function PollutionSystem() {
             />
             
             {isNear && !isTarget && (
-              <Html position={[0, 1.5, 0]} center style={{ pointerEvents: 'none' }}>
-                <div className="bg-black/80 border border-[#FF9500] p-2 text-[#FF9500] font-mono text-[10px] whitespace-nowrap backdrop-blur-sm">
-                  <div className="font-bold border-b border-[#FF9500]/50 mb-1 pb-1">{debris.displayName}</div>
-                  <div>RISK: <span className={debris.risk === 'HIGH' ? 'text-[#FF3B30]' : ''}>{debris.risk}</span></div>
-                  <div>WT: {debris.weight.toFixed(1)}kg</div>
-                  <div className="text-[#00E5FF] mt-1">PRESS E TO COLLECT</div>
+              <Html position={[0, 1.5, 0]} center zIndexRange={[100, 0]}>
+                <div className="bg-black/80 border border-[#FF9500] p-2 text-[#FF9500] font-mono text-[10px] whitespace-nowrap backdrop-blur-sm pointer-events-auto shadow-lg flex flex-col items-center">
+                  <div className="font-bold border-b border-[#FF9500]/50 mb-1 pb-1 w-full text-center">{debris.displayName}</div>
+                  <div className="w-full text-left">RISK: <span className={debris.risk === 'HIGH' ? 'text-[#FF3B30]' : ''}>{debris.risk}</span></div>
+                  <div className="w-full text-left">WT: {debris.weight.toFixed(1)}kg</div>
+                  <button 
+                    className="mt-2 bg-[#00E5FF]/20 border border-[#00E5FF] text-[#00E5FF] px-3 py-1 hover:bg-[#00E5FF]/40 transition-colors w-full cursor-pointer"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleCollect(debris.id, debris.pos);
+                    }}
+                  >
+                    COLLECT
+                  </button>
                 </div>
               </Html>
             )}
@@ -466,7 +531,7 @@ function KeyboardCollector({ onCollect, visibleDebris, submarineRef }: { onColle
         
         // Find nearest debris within range
         let nearest: PollutionItem | null = null;
-        let nearestDist = 15;
+        let nearestDist = 65;
         
         for (let i = 0; i < visibleDebris.length; i++) {
           const debris = visibleDebris[i];

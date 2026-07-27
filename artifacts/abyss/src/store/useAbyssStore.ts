@@ -8,7 +8,7 @@ interface Toast {
 }
 
 interface AbyssState {
-  visionMode: 'normal' | 'sonar' | 'thermal' | 'nightvision' | 'ai' | 'wildlife';
+  visionMode: 'normal' | 'sonar' | 'nightvision' | 'ai';
   cleanupActive: boolean;
   cleanupStats: {
     oceanHealth: number;
@@ -148,13 +148,11 @@ export const useAbyssStore = create<AbyssState>((set, get) => ({
     // Small ambient increments to make the panel feel alive.
     // Plastic/debris/health from collections are owned by the PollutionSystem,
     // so the tick only drifts secondary stats to avoid double counting.
-    const healthIncrease = Math.random() * 0.05;
     const animalIncrease = Math.random() < 0.2 ? 1 : 0; // 20% chance to increment
     
     set({
       cleanupStats: {
         ...state.cleanupStats,
-        oceanHealth: Math.min(100, state.cleanupStats.oceanHealth + healthIncrease),
         animalsProtected: state.cleanupStats.animalsProtected + animalIncrease,
       }
     });

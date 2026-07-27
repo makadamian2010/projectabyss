@@ -70,7 +70,7 @@ export function HUD() {
   }, [currentRegion, tourActive]);
 
   const presets = ['Front', 'Rear', 'Top', 'Cockpit', 'Observation Dome', 'Thrusters', 'Drone Bay', 'Wide'];
-  const visionModes = ['normal', 'sonar', 'thermal', 'nightvision', 'ai', 'wildlife'] as const;
+  const visionModes = ['normal', 'sonar', 'nightvision', 'ai'] as const;
 
   // Hide most HUD during tour
   const hideDuringTour = tourActive;
