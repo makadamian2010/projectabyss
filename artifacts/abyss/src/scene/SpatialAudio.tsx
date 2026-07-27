@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { audioEngine } from '../audio/AudioEngine';
 import { useAbyssStore } from '../store/useAbyssStore';
+import { useQuality } from '../hooks/useQuality';
 
 // Vent positions (kept in sync with HydrothermalVents.tsx cluster)
 const VENT_POSITIONS: [number, number, number][] = [
@@ -20,6 +21,8 @@ const prevCamPos = new THREE.Vector3();
  */
 export function SpatialAudio() {
   const cleanupActive = useAbyssStore(s => s.cleanupActive);
+  const currentRegion = useAbyssStore(s => s.currentRegion);
+  const quality = useQuality();
   const nextWhaleCall = useRef(8); // first call a few seconds in
   const initialized = useRef(false);
 
@@ -27,6 +30,15 @@ export function SpatialAudio() {
   useEffect(() => {
     if (cleanupActive) audioEngine.playSonarPing();
   }, [cleanupActive]);
+
+  // Crossfade region ambience layers as the sub travels between regions.
+  // Also applied on the init frame below in case audio starts after the
+  // region was already set.
+  useEffect(() => {
+    if (currentRegion && audioEngine.initialized) {
+      audioEngine.setRegion(currentRegion, quality.isLowPower);
+    }
+  }, [currentRegion, quality.isLowPower]);
 
   useFrame((state, delta) => {
     if (!audioEngine.initialized) return;
@@ -38,6 +50,8 @@ export function SpatialAudio() {
         audioEngine.addVentSource(x, y, z);
       }
       audioEngine.ensureWhaleSource();
+      // Apply the current region mix now that the engine exists
+      if (currentRegion) audioEngine.setRegion(currentRegion, quality.isLowPower);
     }
 
     const t = state.clock.getElapsedTime();

@@ -316,6 +316,202 @@ class AudioEngine {
     return source;
   }
 
+  // ------------------------------------------------------------------
+  // Region ambience: per-region synthesized layers crossfaded on travel
+  // ------------------------------------------------------------------
+
+  /** Per-region mix weights for each ambience layer (0..1). */
+  private static REGION_LAYER_MIX: Record<string, { creaks: number; chimes: number; rumble: number }> = {
+    'ship-graveyard': { creaks: 1.0, chimes: 0, rumble: 0.15 },
+    'sunken-city': { creaks: 0.7, chimes: 0, rumble: 0.1 },
+    'bioluminescent-zone': { creaks: 0, chimes: 1.0, rumble: 0 },
+    'deep-trench': { creaks: 0, chimes: 0.35, rumble: 1.0 },
+    'volcanic-area': { creaks: 0, chimes: 0, rumble: 0.6 },
+    'kelp-forest': { creaks: 0, chimes: 0.2, rumble: 0 },
+    'coral-reef': { creaks: 0, chimes: 0.15, rumble: 0 },
+    'open-ocean': { creaks: 0, chimes: 0, rumble: 0 },
+  };
+
+  private regionLayers: {
+    creaks: GainNode;
+    chimes: GainNode;
+    rumble: GainNode;
+  } | null = null;
+  private regionLowPower = false;
+  private creakTimer: ReturnType<typeof setTimeout> | null = null;
+  private chimeTimer: ReturnType<typeof setTimeout> | null = null;
+  private creakTarget = 0;
+  private chimeTarget = 0;
+
+  /** Lazily build the three region layers (bus gains + continuous rumble source). */
+  private ensureRegionLayers() {
+    if (this.regionLayers || !this.ctx || !this.master) return;
+    const ctx = this.ctx;
+
+    const mkBus = () => {
+      const g = ctx.createGain();
+      g.gain.value = 0;
+      g.connect(this.master!);
+      return g;
+    };
+
+    const creaks = mkBus();
+    const chimes = mkBus();
+    const rumble = mkBus();
+
+    // Trench rumble: continuous very-low sine + heavily lowpassed noise with a slow swell
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = 32;
+    const oscGain = ctx.createGain();
+    oscGain.gain.value = 0.12;
+    osc.connect(oscGain);
+    oscGain.connect(rumble);
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = this.noiseBuffer(4);
+    noise.loop = true;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 90;
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.value = 0.18;
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 0.05;
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.value = 0.07;
+    lfo.connect(lfoGain);
+    lfoGain.connect(noiseGain.gain);
+    noise.connect(lp);
+    lp.connect(noiseGain);
+    noiseGain.connect(rumble);
+    osc.start();
+    noise.start();
+    lfo.start();
+
+    this.regionLayers = { creaks, chimes, rumble };
+    this.scheduleCreak();
+    this.scheduleChime();
+  }
+
+  /** One metallic hull groan: detuned saws through a resonant bandpass with a slow pitch bend. */
+  private playCreak() {
+    if (!this.ctx || !this.regionLayers) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const dur = 2 + Math.random() * 2.5;
+    const base = 55 + Math.random() * 45;
+
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = base * (4 + Math.random() * 4);
+    bp.Q.value = 6;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.12 + Math.random() * 0.08, now + dur * 0.35);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    const oscs: OscillatorNode[] = [];
+    for (const detune of [0, 7 + Math.random() * 8]) {
+      const o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(base + detune, now);
+      // Slow downward groan bend
+      o.frequency.linearRampToValueAtTime((base + detune) * (0.82 + Math.random() * 0.1), now + dur);
+      o.connect(bp);
+      o.start(now);
+      o.stop(now + dur + 0.1);
+      oscs.push(o);
+    }
+    bp.connect(gain);
+    gain.connect(this.regionLayers.creaks);
+    setTimeout(() => {
+      bp.disconnect();
+      gain.disconnect();
+    }, (dur + 0.3) * 1000);
+  }
+
+  /** One sparse bioluminescent chime: pentatonic sine ping with long shimmering decay. */
+  private playChime() {
+    if (!this.ctx || !this.regionLayers) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const scale = [523.25, 587.33, 659.25, 783.99, 880]; // C major pentatonic (5th octave)
+    const freq = scale[Math.floor(Math.random() * scale.length)] * (Math.random() < 0.3 ? 2 : 1);
+    const dur = 3 + Math.random() * 2;
+
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    const shimmer = ctx.createOscillator();
+    shimmer.type = 'sine';
+    shimmer.frequency.value = freq * 2.01; // slightly off octave for shimmer beating
+    const shimmerGain = ctx.createGain();
+    shimmerGain.gain.value = 0.25;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.08 + Math.random() * 0.05, now + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 2400;
+
+    osc.connect(gain);
+    shimmer.connect(shimmerGain);
+    shimmerGain.connect(gain);
+    gain.connect(lp);
+    lp.connect(this.regionLayers.chimes);
+    osc.start(now);
+    shimmer.start(now);
+    osc.stop(now + dur + 0.1);
+    shimmer.stop(now + dur + 0.1);
+    setTimeout(() => {
+      gain.disconnect();
+      lp.disconnect();
+    }, (dur + 0.3) * 1000);
+  }
+
+  /** Event schedulers: only synthesize when their layer is audible (saves CPU when inactive). */
+  private scheduleCreak() {
+    const base = this.regionLowPower ? 12000 : 7000;
+    this.creakTimer = setTimeout(() => {
+      if (this.creakTarget > 0.01) this.playCreak();
+      this.scheduleCreak();
+    }, base + Math.random() * 8000);
+  }
+
+  private scheduleChime() {
+    const base = this.regionLowPower ? 7000 : 4000;
+    this.chimeTimer = setTimeout(() => {
+      if (this.chimeTarget > 0.01) this.playChime();
+      this.scheduleChime();
+    }, base + Math.random() * 6000);
+  }
+
+  /**
+   * Crossfade region ambience layers toward the mix for the given region id.
+   * Smooth (setTargetAtTime, ~2s time constant) so travel between regions never clicks.
+   */
+  setRegion(regionId: string, lowPower = false) {
+    if (!this.ctx) return;
+    this.regionLowPower = lowPower;
+    this.ensureRegionLayers();
+    if (!this.regionLayers) return;
+    const mix =
+      AudioEngine.REGION_LAYER_MIX[regionId] ?? { creaks: 0, chimes: 0, rumble: 0 };
+    // Low-power devices get a slightly quieter, sparser mix
+    const scale = lowPower ? 0.7 : 1;
+    const t = this.ctx.currentTime;
+    this.creakTarget = mix.creaks * scale;
+    this.chimeTarget = mix.chimes * scale;
+    this.regionLayers.creaks.gain.setTargetAtTime(mix.creaks * scale, t, 2);
+    this.regionLayers.chimes.gain.setTargetAtTime(mix.chimes * scale, t, 2);
+    this.regionLayers.rumble.gain.setTargetAtTime(mix.rumble * scale, t, 2);
+  }
+
   /** Sonar ping with distinctive echo decay (feedback delay). Non-positional (comes from the sub itself). */
   playSonarPing() {
     if (!this.ctx || !this.master) return;
