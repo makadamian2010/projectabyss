@@ -401,12 +401,12 @@ function DesktopHUD() {
                 );
               })}
             </svg>
-            <div className="flex gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {ROOMS.map(room => (
                 <button
                   key={room.id}
                   onClick={() => setCurrentRoom(room.id)}
-                  className={`holo-button px-2 py-1.5 text-[10px] flex-1 whitespace-nowrap ${currentRoom === room.id ? 'active' : ''}`}
+                  className={`holo-button px-2 py-1.5 text-[10px] whitespace-nowrap ${currentRoom === room.id ? 'active' : ''}`}
                 >
                   {room.name.toUpperCase()}
                 </button>

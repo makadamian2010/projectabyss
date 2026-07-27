@@ -28,9 +28,30 @@ export const ROOMS: RoomDef[] = [
   {
     id: 'ai-core',
     name: 'AI Command Center',
-    camPos: [-1.2, 0.5, 0],
-    lookAt: [-4.5, 0.3, 0],
-    center: [-3, 0, 0],
+    camPos: [-0.9, 0.5, 0],
+    lookAt: [-2.6, 0.2, 0],
+    center: [-1.65, 0, 0],
+  },
+  {
+    id: 'science-lab',
+    name: 'Science Lab',
+    camPos: [-2.95, 0.45, 0],
+    lookAt: [-4.4, 0.1, 0],
+    center: [-3.6, 0, 0],
+  },
+  {
+    id: 'crew-quarters',
+    name: 'Crew Quarters',
+    camPos: [-4.75, 0.4, 0],
+    lookAt: [-5.8, 0, 0],
+    center: [-5.2, 0, 0],
+  },
+  {
+    id: 'engine-room',
+    name: 'Engine Room',
+    camPos: [-6.0, 0.35, 0],
+    lookAt: [-7.1, 0, 0],
+    center: [-6.5, 0, 0],
   },
 ];
 
