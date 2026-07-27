@@ -128,7 +128,7 @@ export function CameraControls() {
       // Look forward
       targetLook.set(
         freeCamPos.current.x + Math.sin(heading.current) * 10,
-        freeCamPos.current.y - movement.forward * 2, // Slight tilt when moving
+        freeCamPos.current.y, // Keep view level — no pitch when moving forward/back
         freeCamPos.current.z - Math.cos(heading.current) * 10
       );
       

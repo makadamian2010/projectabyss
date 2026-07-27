@@ -195,7 +195,9 @@ export function SunkenCity() {
     const viewZ = freeCamActive ? camera.position.z : (submarineRef?.current?.position.z || camera.position.z);
     
     const distSq = (viewX - center.x)**2 + (viewZ - center.y)**2;
-    const visible = distSq < 25000; // ~158 distance cull
+    // Large landmark: keep visible from far away (fog handles the fade).
+    // 320 units — previous 158 cutoff made the city pop out while still in view.
+    const visible = distSq < 320 * 320;
     
     if (buildingsRef.current) buildingsRef.current.visible = visible;
     if (carsRef.current) carsRef.current.visible = visible;
