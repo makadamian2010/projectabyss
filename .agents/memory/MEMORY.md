@@ -1,3 +1,4 @@
 - [Abyss 3D testing limits](abyss-3d-testing.md) — the Playwright tester's browser has no WebGL; e2e-verify only 2D UI, verify 3D via logs/typecheck/manual.
 - [R3F perf rules](r3f-perf.md) — design subagents allocate objects in useFrame; always review for per-frame `new`/`clone()` and demand preallocated temps.
+- [Abyss spatial audio](abyss-audio.md) — audio panners replicate whale path formula & hardcode vent coords; keep in lockstep with scene changes.
 - [Abyss mobile quality scaling](abyss-mobile-quality.md) — central quality hook scales particles/shaders/DPR; build needs PORT+BASE_PATH; headless screenshots lack WebGL; ?autostart=1 skips intro.

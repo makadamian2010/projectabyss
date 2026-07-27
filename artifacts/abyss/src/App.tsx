@@ -11,6 +11,7 @@ import { ScrollTourController } from './scene/ScrollTourController';
 import { Loader } from '@react-three/drei';
 import { useAbyssStore } from './store/useAbyssStore';
 import { useQuality } from './hooks/useQuality';
+import { audioEngine } from './audio/AudioEngine';
 
 export default function App() {
   const [started, setStarted] = useState(
@@ -20,44 +21,10 @@ export default function App() {
   const quality = useQuality();
 
   const startAudio = () => {
-    const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
-    const ctx = new AudioContext();
-
-    // Submarine hum
-    const osc = ctx.createOscillator();
-    osc.type = 'sine';
-    osc.frequency.value = 60;
-    
-    const humGain = ctx.createGain();
-    humGain.gain.value = 0.02;
-    
-    osc.connect(humGain);
-    humGain.connect(ctx.destination);
-    osc.start();
-
-    // Ocean noise (filtered white noise)
-    const bufferSize = ctx.sampleRate * 2;
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const output = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      output[i] = Math.random() * 2 - 1;
-    }
-
-    const noiseSource = ctx.createBufferSource();
-    noiseSource.buffer = buffer;
-    noiseSource.loop = true;
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 200;
-
-    const noiseGain = ctx.createGain();
-    noiseGain.gain.value = 0.05;
-
-    noiseSource.connect(filter);
-    filter.connect(noiseGain);
-    noiseGain.connect(ctx.destination);
-    noiseSource.start();
+    // Spatial audio engine: ambient rumble + engine hum start immediately;
+    // positional sources (whale, vents) are wired up inside the Canvas.
+    audioEngine.init();
+    audioEngine.resume();
 
     setStarted(true);
     setTourActive(true); // Start tour after splash

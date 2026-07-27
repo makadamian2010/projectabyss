@@ -23,6 +23,7 @@ import { AmbientLife } from './AmbientLife';
 import { RegionAmbience } from './RegionAmbience';
 import { HydrothermalVents } from './HydrothermalVents';
 import { PerformanceMonitor } from './PerformanceMonitor';
+import { SpatialAudio } from './SpatialAudio';
 
 export function OceanScene() {
   const visionMode = useAbyssStore(s => s.visionMode);
@@ -32,6 +33,7 @@ export function OceanScene() {
   return (
     <>
       <PerformanceMonitor />
+      <SpatialAudio />
       <RegionAmbience />
       <directionalLight position={[0, 100, 0]} color="#ffffff" intensity={0.2} />
       
